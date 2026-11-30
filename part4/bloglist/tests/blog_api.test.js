@@ -66,8 +66,8 @@ describe('POST /api/blogs', () => {
     const blogsAtEnd = await helper.blogsInDb()
     assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1)
 
-    const titles = blogsAtEnd.map((r) => r.title)
-    assert(titles.includes('fso new note'))
+    const titles = blogsAtEnd.map((blog) => blog.title)
+    assert(titles.includes(newBlog.title))
   })
 
   test('sets likes to 0 if missing', async () => {
@@ -87,7 +87,9 @@ describe('POST /api/blogs', () => {
     const blogsAtEnd = await helper.blogsInDb()
     assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1)
 
-    const addedBlog = blogsAtEnd.find((blog) => blog.id === postResponse.body.id)
+    const addedBlog = blogsAtEnd.find(
+      (blog) => blog.id === postResponse.body.id,
+    )
     assert.strictEqual(addedBlog.likes, 0)
   })
 
@@ -151,7 +153,7 @@ describe('DELETE /api/blogs/:id', () => {
   test('deletes the blog and returns 204', async () => {
     const blogsAtStart = await helper.blogsInDb()
     const usersAtStart = await helper.usersInDb()
-    const userAtStart = usersAtStart.find(user => user.username === 'root')
+    const userAtStart = usersAtStart.find((user) => user.username === 'root')
 
     await api
       .delete(`/api/blogs/${ownBlog.id}`)
@@ -160,7 +162,7 @@ describe('DELETE /api/blogs/:id', () => {
 
     const blogsAtEnd = await helper.blogsInDb()
     const usersAtEnd = await helper.usersInDb()
-    const userAtEnd = usersAtEnd.find(user => user.username === 'root')
+    const userAtEnd = usersAtEnd.find((user) => user.username === 'root')
 
     const ids = blogsAtEnd.map((blog) => blog.id)
     assert(!ids.includes(ownBlog.id))
@@ -182,7 +184,7 @@ describe('DELETE /api/blogs/:id', () => {
 
   test('fails with 403 if not the owner', async () => {
     const blogsAtStart = await helper.blogsInDb()
-    const blogToDelete = blogsAtStart.find(blog => blog.id !== ownBlog.id)
+    const blogToDelete = blogsAtStart.find((blog) => blog.id !== ownBlog.id)
 
     const result = await api
       .delete(`/api/blogs/${blogToDelete.id}`)
