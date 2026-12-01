@@ -31,22 +31,24 @@ beforeEach(async () => {
 
 describe('GET /api/blogs', () => {
   test('returns all blogs as JSON', async () => {
-    const blogs = await api
+    const response = await api
       .get('/api/blogs')
       .expect(200)
       .expect('Content-Type', /application\/json/)
 
-    assert.strictEqual(blogs.body.length, helper.initialBlogs.length)
+    const blogs = response.body
+
+    assert.strictEqual(blogs.length, helper.initialBlogs.length)
   })
 
   test('uses id instead of _id', async () => {
-    const blogs = await api
+    const response = await api
       .get('/api/blogs')
       .expect(200)
       .expect('Content-Type', /application\/json/)
-    const blog = blogs.body[0]
+    const blogs = response.body
+    const blog = blogs[0]
 
-    // blog must have an id
     assert(blog.id)
 
     // blog must not have _id because toJSON renames _id to id
@@ -77,18 +79,20 @@ describe('POST /api/blogs', () => {
       url: 'https://fullstackopen.com/en/about',
     }
 
-    const postResponse = await api
+    const response = await api
       .post('/api/blogs')
       .set('Authorization', `Bearer ${token}`)
       .send(noLikeBlog)
       .expect(201)
       .expect('Content-Type', /application\/json/)
 
+    const createdBlog = response.body
+
     const blogsAtEnd = await helper.blogsInDb()
     assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1)
 
     const addedBlog = blogsAtEnd.find(
-      (blog) => blog.id === postResponse.body.id,
+      (blog) => blog.id === createdBlog.id,
     )
     assert.strictEqual(addedBlog.likes, 0)
   })
@@ -125,7 +129,7 @@ describe('POST /api/blogs', () => {
   })
 
   test('fails with 401 if token is missing', async () => {
-    const result = await api
+    const response = await api
       .post('/api/blogs')
       .send(newBlog)
       .expect(401)
@@ -133,7 +137,7 @@ describe('POST /api/blogs', () => {
 
     const blogsAtEnd = await helper.blogsInDb()
     assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length)
-    assert.strictEqual(result.body.error, 'token invalid')
+    assert.strictEqual(response.body.error, 'token invalid')
   })
 })
 
@@ -172,21 +176,21 @@ describe('DELETE /api/blogs/:id', () => {
   })
 
   test('fails with 401 if token is missing', async () => {
-    const result = await api
+    const response = await api
       .delete(`/api/blogs/${ownBlog.id}`)
       .expect(401)
       .expect('Content-Type', /application\/json/)
 
     const blogsAtEnd = await helper.blogsInDb()
     assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1)
-    assert.strictEqual(result.body.error, 'token invalid')
+    assert.strictEqual(response.body.error, 'token invalid')
   })
 
   test('fails with 403 if not the owner', async () => {
     const blogsAtStart = await helper.blogsInDb()
     const blogToDelete = blogsAtStart.find((blog) => blog.id !== ownBlog.id)
 
-    const result = await api
+    const response = await api
       .delete(`/api/blogs/${blogToDelete.id}`)
       .set('Authorization', `Bearer ${token}`)
       .expect(403)
@@ -194,7 +198,7 @@ describe('DELETE /api/blogs/:id', () => {
 
     const blogsAtEnd = await helper.blogsInDb()
     assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1)
-    assert.strictEqual(result.body.error, 'operation not permitted')
+    assert.strictEqual(response.body.error, 'operation not permitted')
   })
 })
 
@@ -219,7 +223,7 @@ describe('PUT /api/blogs/:id', () => {
     const updatedBlog = blogsAtEnd.find((blog) => blog.id === blogToUpdate.id)
 
     assert.strictEqual(updatedBlog.likes, blogWithUpdate.likes)
-    assert.strictEqual(blogsAtStart.length, blogsAtEnd.length)
+    assert.strictEqual(blogsAtEnd.length, blogsAtStart.length)
   })
 })
 

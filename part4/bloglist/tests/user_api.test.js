@@ -18,7 +18,7 @@ describe('POST /api/users', () => {
       username: 'aa', password: '12345'
     }
 
-    const result = await api
+    const response = await api
       .post('/api/users/')
       .send(userWithShortUsername)
       .expect(400)
@@ -28,8 +28,8 @@ describe('POST /api/users', () => {
 
     const newUser = usersAtEnd.find(user => user.username === 'aa')
     assert(!newUser)
-    assert(result.body.error.includes('User validation failed: username: Path `username`'))
-    assert(result.body.error.includes('is shorter than the minimum allowed length'))
+    assert(response.body.error.includes('User validation failed: username: Path `username`'))
+    assert(response.body.error.includes('is shorter than the minimum allowed length'))
     assert.strictEqual(usersAtEnd.length, usersAtStart.length)
   })
 
@@ -39,7 +39,7 @@ describe('POST /api/users', () => {
       username: 'root', password: '12345'
     }
 
-    const result = await api
+    const response = await api
       .post('/api/users/')
       .send(userWithSameUsername)
       .expect(400)
@@ -49,7 +49,7 @@ describe('POST /api/users', () => {
 
     const rootUsers = usersAtEnd.filter(user => user.username === 'root')
     assert.strictEqual(rootUsers.length, 1)
-    assert(result.body.error.includes('expected `username` to be unique'))
+    assert(response.body.error.includes('expected `username` to be unique'))
     assert.strictEqual(usersAtEnd.length, usersAtStart.length)
   })
 
@@ -60,7 +60,7 @@ describe('POST /api/users', () => {
       password: '12345'
     }
 
-    const result = await api
+    const response = await api
       .post('/api/users/')
       .send(userWithNoUsername)
       .expect(400)
@@ -70,7 +70,7 @@ describe('POST /api/users', () => {
 
     const newUser = usersAtEnd.find(user => user.name === 'ahmet yildirim')
     assert(!newUser)
-    assert(result.body.error.includes('User validation failed: username: Path `username` is required.'))
+    assert(response.body.error.includes('User validation failed: username: Path `username` is required.'))
     assert.strictEqual(usersAtEnd.length, usersAtStart.length)
   })
 
@@ -80,7 +80,7 @@ describe('POST /api/users', () => {
       username: 'ahmet', password: '12'
     }
 
-    const result = await api
+    const response = await api
       .post('/api/users/')
       .send(userWithShortPassword)
       .expect(400)
@@ -90,7 +90,7 @@ describe('POST /api/users', () => {
 
     const newUser = usersAtEnd.find(user => user.username === 'ahmet')
     assert(!newUser)
-    assert(result.body.error.includes('password must be at least 3 characters long'))
+    assert(response.body.error.includes('password must be at least 3 characters long'))
     assert.strictEqual(usersAtEnd.length, usersAtStart.length)
   })
 
@@ -100,7 +100,7 @@ describe('POST /api/users', () => {
       username: 'ahmet'
     }
 
-    const result = await api
+    const response = await api
       .post('/api/users/')
       .send(userWithNoPassword)
       .expect(400)
@@ -110,7 +110,7 @@ describe('POST /api/users', () => {
 
     const newUser = usersAtEnd.find(user => user.username === 'ahmet')
     assert(!newUser)
-    assert(result.body.error.includes('password is required'))
+    assert(response.body.error.includes('password is required'))
     assert.strictEqual(usersAtEnd.length, usersAtStart.length)
   })
 })
