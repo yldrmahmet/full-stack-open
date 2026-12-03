@@ -91,9 +91,7 @@ describe('POST /api/blogs', () => {
     const blogsAtEnd = await helper.blogsInDb()
     assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1)
 
-    const addedBlog = blogsAtEnd.find(
-      (blog) => blog.id === createdBlog.id,
-    )
+    const addedBlog = blogsAtEnd.find((blog) => blog.id === createdBlog.id)
     assert.strictEqual(addedBlog.likes, 0)
   })
 
@@ -187,11 +185,21 @@ describe('DELETE /api/blogs/:id', () => {
   })
 
   test('fails with 403 if not the owner', async () => {
-    const blogsAtStart = await helper.blogsInDb()
-    const blogToDelete = blogsAtStart.find((blog) => blog.id !== ownBlog.id)
+    await api
+      .post('/api/users/')
+      .send({ username: 'aba', password: '12345' })
+      .expect(201)
+      .expect('Content-Type', /application\/json/)
+
+    const loginResponse = await api
+      .post('/api/login')
+      .send({ username: 'aba', password: '12345' })
+      .expect(200)
+      .expect('Content-Type', /application\/json/)
+    token = loginResponse.body.token
 
     const response = await api
-      .delete(`/api/blogs/${blogToDelete.id}`)
+      .delete(`/api/blogs/${ownBlog.id}`)
       .set('Authorization', `Bearer ${token}`)
       .expect(403)
       .expect('Content-Type', /application\/json/)
