@@ -21,6 +21,7 @@ userSchema.set('toJSON', {
     returnedObject.id = returnedObject._id.toString()
     delete returnedObject._id
     delete returnedObject.__v
+    // never send password data to the client, not even the hash
     delete returnedObject.passwordHash
   },
 })

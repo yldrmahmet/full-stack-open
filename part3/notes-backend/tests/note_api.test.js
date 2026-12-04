@@ -2,9 +2,10 @@ const { test, after, beforeEach, describe } = require('node:test')
 const assert = require('node:assert')
 const mongoose = require('mongoose')
 const supertest = require('supertest')
+
 const app = require('../app')
-const Note = require('../models/note')
 const helper = require('./test_helper')
+const Note = require('../models/note')
 
 const api = supertest(app)
 
