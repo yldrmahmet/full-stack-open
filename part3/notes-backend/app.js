@@ -9,7 +9,7 @@ const usersRouter = require('./controllers/users')
 
 const app = express()
 
-logger.info('connecting to', config.MONGODB_URI)
+logger.info('connecting to', new URL(config.MONGODB_URI).host)
 
 mongoose
   .connect(config.MONGODB_URI, { family: 4 })
