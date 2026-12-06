@@ -13,19 +13,19 @@ logger.info('connecting to', new URL(config.MONGODB_URI).host)
 
 mongoose
   .connect(config.MONGODB_URI, { family: 4 })
-  .then(() => {
-    logger.info('connected to MongoDB')
-  })
-  .catch((error) => {
-    logger.error('error connection to MongoDB:', error.message)
-  })
+  .then(() => logger.info('connected to MongoDB'))
+  .catch((error) =>
+    logger.error('error connection to MongoDB:', error.message),
+  )
 
 app.use(express.json())
 app.use(middleware.requestLogger)
 app.use(middleware.tokenExtractor)
+
 app.use('/api/login', loginRouter)
 app.use('/api/blogs', blogsRouter)
 app.use('/api/users', usersRouter)
+
 app.use(middleware.unknownEndpoint)
 app.use(middleware.errorHandler)
 

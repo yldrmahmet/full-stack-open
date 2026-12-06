@@ -2,15 +2,11 @@ const blogsRouter = require('express').Router()
 const Blog = require('../models/blog')
 const userExtractor = require('../utils/middleware').userExtractor
 
-// endpoints
-
-// get all blogs
 blogsRouter.get('/', async (request, response) => {
   const blogs = await Blog.find({}).populate('user', { username:1, name:1 })
   response.json(blogs)
 })
 
-// create one blog
 blogsRouter.post('/', userExtractor, async (request, response) => {
   const body = request.body
   const user = request.user
@@ -29,7 +25,6 @@ blogsRouter.post('/', userExtractor, async (request, response) => {
   response.status(201).json(savedBlog)
 })
 
-// delete one blog
 blogsRouter.delete('/:id', userExtractor, async (request, response) => {
   const blog = await Blog.findById(request.params.id)
   const user = request.user
@@ -49,7 +44,6 @@ blogsRouter.delete('/:id', userExtractor, async (request, response) => {
   }
 })
 
-// update one blog
 blogsRouter.put('/:id', async (request, response) => {
   const { title, author, url, likes } = request.body
   const blog = await Blog.findById(request.params.id)

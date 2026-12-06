@@ -32,14 +32,14 @@ const mostBlogs = (blogs) => {
 const mostLikes = (blogs) => {
   if (blogs.length < 1) return {}
 
-  const counts = blogs.reduce((counts, blog) => {
-    if (counts[blog.author]) counts[blog.author] += blog.likes
-    else counts[blog.author] = blog.likes
-    return counts
+  const likesByAuthors = blogs.reduce((likesByAuthor, blog) => {
+    if (likesByAuthor[blog.author]) likesByAuthor[blog.author] += blog.likes
+    else likesByAuthor[blog.author] = blog.likes
+    return likesByAuthor
   }, {})
 
-  const best = Object.entries(counts).reduce((best, author) => {
-    if (author[1] > best[1]) return author
+  const best = Object.entries(likesByAuthors).reduce((best, entry) => {
+    if (entry[1] > best[1]) return entry
     return best
   })
 
