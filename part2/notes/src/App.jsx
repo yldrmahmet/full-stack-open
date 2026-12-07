@@ -86,11 +86,8 @@ const App = () => {
 
   if (!notes) return null;
 
-  return (
-    <div>
-      <h1>Notes</h1>
-      <Notification message={message} messageType={messageType} />
-
+  const loginForm = () => (
+    <>
       <h2>Login</h2>
       <form onSubmit={handleLogin}>
         <div>
@@ -115,6 +112,28 @@ const App = () => {
         </div>
         <button type="submit">login</button>
       </form>
+    </>
+  );
+
+  const noteForm = () => (
+    <form onSubmit={addNote}>
+      <input type="text" value={newNote} onChange={handleNoteChange} />
+      <button type="submit">save</button>
+    </form>
+  );
+
+  return (
+    <div>
+      <h1>Notes</h1>
+      <Notification message={message} messageType={messageType} />
+
+      {!user && loginForm()}
+      {user && (
+        <div>
+          <p>{user.name} logged in</p>
+          {noteForm()}
+        </div>
+      )}
 
       <div>
         <button onClick={handleShowImportantClick}>
@@ -130,10 +149,7 @@ const App = () => {
           />
         ))}
       </ul>
-      <form onSubmit={addNote}>
-        <input type="text" value={newNote} onChange={handleNoteChange} />
-        <button type="submit">save</button>
-      </form>
+
       <Footer />
     </div>
   );
