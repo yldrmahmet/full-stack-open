@@ -13,7 +13,14 @@ const App = () => {
   const [messageType, setMessageType] = useState("error");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [user, setUser] = useState(null);
+  const [user, setUser] = useState(() => {
+    const loggedUserJSON = window.localStorage.getItem("loggedNoteappUser");
+    if (loggedUserJSON) {
+      const user = JSON.parse(loggedUserJSON);
+      return user;
+    }
+    return null;
+  });
 
   useEffect(() => {
     noteService.getAll().then((initialNotes) => {
@@ -21,6 +28,10 @@ const App = () => {
       setNotes(initialNotes);
     });
   }, []);
+
+  useEffect(() => {
+    if (user) noteService.setToken(user.token);
+  }, [user]);
 
   const addNote = (event) => {
     event.preventDefault();
@@ -51,6 +62,7 @@ const App = () => {
     event.preventDefault();
     try {
       const user = await loginService.login({ username, password });
+      window.localStorage.setItem("loggedNoteappUser", JSON.stringify(user));
       noteService.setToken(user.token);
       setUser(user);
       setUsername("");
