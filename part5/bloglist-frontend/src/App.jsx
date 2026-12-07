@@ -18,6 +18,7 @@ const App = () => {
     }
     return null;
   });
+  const [newBlog, setNewBlog] = useState({ title: "", author: "", url: "" });
 
   useEffect(() => {
     async function fetchBlogs() {
@@ -27,6 +28,38 @@ const App = () => {
     fetchBlogs();
   }, []);
 
+  const sendNotification = (message, messageType) => {
+    setMessageType(messageType);
+    setMessage(message);
+    setTimeout(() => {
+      setMessage(null);
+    }, 5000);
+  };
+
+  const getErrorMessage = (error) => {
+    let errorMsg = "please check your internet connection";
+    if (error.response && error.response.data.error)
+      errorMsg = error.response.data.error;
+    else if (error.response) errorMsg = "server error, please try again later";
+    return errorMsg;
+  };
+
+  const addBlog = async (event) => {
+    event.preventDefault();
+
+    try {
+      const returnedBlog = await blogService.create(newBlog);
+      setBlogs([...blogs, returnedBlog]);
+      setNewBlog({ title: "", author: "", url: "" });
+      sendNotification(
+        `New blog added. Title: ${returnedBlog.title} and Author: ${returnedBlog.author}`,
+        "success",
+      );
+    } catch (error) {
+      sendNotification(getErrorMessage(error), "error");
+    }
+  };
+
   const handleLogin = async (event) => {
     event.preventDefault();
     try {
@@ -35,12 +68,8 @@ const App = () => {
       setUser(user);
       setUsername("");
       setPassword("");
-    } catch {
-      setMessageType("error");
-      setMessage("wrong username or password");
-      setTimeout(() => {
-        setMessage(null);
-      }, 5000);
+    } catch (error) {
+      sendNotification(getErrorMessage(error), "error");
     }
   };
 
@@ -48,6 +77,10 @@ const App = () => {
     setUser(null);
     window.localStorage.removeItem("loggedBlogappUser");
   };
+
+  useEffect(() => {
+    if (user) blogService.setToken(user.token);
+  }, [user]);
 
   const loginForm = () => (
     <>
@@ -78,6 +111,48 @@ const App = () => {
     </>
   );
 
+  const blogForm = () => (
+    <form onSubmit={addBlog}>
+      <div>
+        <label>
+          title
+          <input
+            type="text"
+            value={newBlog.title}
+            onChange={(event) =>
+              setNewBlog({ ...newBlog, title: event.target.value })
+            }
+          />
+        </label>
+      </div>
+      <div>
+        <label>
+          author
+          <input
+            type="text"
+            value={newBlog.author}
+            onChange={(event) =>
+              setNewBlog({ ...newBlog, author: event.target.value })
+            }
+          />
+        </label>
+      </div>
+      <div>
+        <label>
+          url
+          <input
+            type="url"
+            value={newBlog.url}
+            onChange={(event) =>
+              setNewBlog({ ...newBlog, url: event.target.value })
+            }
+          />
+        </label>
+      </div>
+      <button type="submit">save</button>
+    </form>
+  );
+
   const userBlogs = () =>
     blogs.map((blog) => <Blog key={blog.id} blog={blog} />);
 
@@ -93,6 +168,8 @@ const App = () => {
             <button onClick={handleLogout}>logout</button>
           </p>
           {userBlogs()}
+          <br />
+          {blogForm()}
         </div>
       )}
     </div>
