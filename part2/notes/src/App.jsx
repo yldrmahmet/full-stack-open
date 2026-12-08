@@ -4,6 +4,7 @@ import loginService from "./services/login";
 import Note from "./components/Note";
 import Notification from "./components/Notification";
 import Footer from "./components/Footer";
+import LoginForm from "./components/LoginForm";
 
 const App = () => {
   const [notes, setNotes] = useState(null);
@@ -11,6 +12,7 @@ const App = () => {
   const [showAll, setShowAll] = useState(true);
   const [message, setMessage] = useState(null);
   const [messageType, setMessageType] = useState("error");
+  const [loginVisible, setLoginVisible] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [user, setUser] = useState(() => {
@@ -98,34 +100,28 @@ const App = () => {
 
   if (!notes) return null;
 
-  const loginForm = () => (
-    <>
-      <h2>Login</h2>
-      <form onSubmit={handleLogin}>
-        <div>
-          <label>
-            username
-            <input
-              type="text"
-              value={username}
-              onChange={(event) => setUsername(event.target.value)}
-            />
-          </label>
+  const loginForm = () => {
+    const hideWhenVisible = { display: loginVisible ? "none" : "" };
+    const showWhenVisible = { display: loginVisible ? "" : "none" };
+
+    return (
+      <>
+        <div style={hideWhenVisible}>
+          <button onClick={() => setLoginVisible(true)}>log in</button>
         </div>
-        <div>
-          <label>
-            password
-            <input
-              type="password"
-              value={password}
-              onChange={(event) => setPassword(event.target.value)}
-            />
-          </label>
+        <div style={showWhenVisible}>
+          <LoginForm
+            username={username}
+            password={password}
+            setUsername={setUsername}
+            setPassword={setPassword}
+            handleLogin={handleLogin}
+          />
+          <button onClick={() => setLoginVisible(false)}>cancel</button>
         </div>
-        <button type="submit">login</button>
-      </form>
-    </>
-  );
+      </>
+    );
+  };
 
   const noteForm = () => (
     <form onSubmit={addNote}>
@@ -139,12 +135,16 @@ const App = () => {
       <h1>Notes</h1>
       <Notification message={message} messageType={messageType} />
 
-      {!user && loginForm()}
+      {!user && (
+        <>
+          {loginForm()} <br />
+        </>
+      )}
       {user && (
-        <div>
+        <>
           <p>{user.name} logged in</p>
           {noteForm()}
-        </div>
+        </>
       )}
 
       <div>
