@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import noteService from "./services/notes";
 import loginService from "./services/login";
 import Note from "./components/Note";
@@ -21,6 +21,8 @@ const App = () => {
     }
     return null;
   });
+
+  const noteFormRef = useRef();
 
   const notesToShow = showAll ? notes : notes.filter((note) => note.important);
 
@@ -59,6 +61,7 @@ const App = () => {
   const addNote = async (noteObject) => {
     try {
       const returnedNote = await noteService.create(noteObject);
+      noteFormRef.current.hide();
       setNotes([...notes, returnedNote]);
       sendNotification(`Note "${returnedNote.content}" added.`, "success");
     } catch (error) {
@@ -113,7 +116,7 @@ const App = () => {
       {user && (
         <>
           <p>{user.name} logged in</p>
-          <Togglable buttonLabel="new note">
+          <Togglable buttonLabel="new note" ref={noteFormRef}>
             <NoteForm createNote={addNote} />
           </Togglable>
         </>
