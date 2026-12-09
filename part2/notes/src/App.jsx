@@ -13,8 +13,6 @@ const App = () => {
   const [showAll, setShowAll] = useState(true);
   const [message, setMessage] = useState(null);
   const [messageType, setMessageType] = useState("error");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [user, setUser] = useState(() => {
     const loggedUserJSON = window.localStorage.getItem("loggedNoteappUser");
     if (loggedUserJSON) {
@@ -24,64 +22,75 @@ const App = () => {
     return null;
   });
 
+  const notesToShow = showAll ? notes : notes.filter((note) => note.important);
+
   useEffect(() => {
-    noteService.getAll().then((initialNotes) => {
+    const fetchData = async () => {
+      const initialNotes = await noteService.getAll();
       setNotes(initialNotes);
-    });
+    };
+    fetchData();
   }, []);
 
   useEffect(() => {
     if (user) noteService.setToken(user.token);
   }, [user]);
 
-  const addNote = (noteObject) => {
-    noteService.create(noteObject).then((returnedNote) => {
-      setNotes([...notes, returnedNote]);
-      setMessageType("success");
-      setMessage(`Note ${returnedNote.content} added.`);
-    });
+  const sendNotification = (message, messageType) => {
+    setMessageType(messageType);
+    setMessage(message);
+    setTimeout(() => {
+      setMessage(null);
+    }, 5000);
   };
 
-  const handleShowImportantClick = () => {
-    setShowAll(!showAll);
+  const getErrorMessage = (error) => {
+    let errorMsg = "please check your internet connection";
+    if (error.response && error.response.data.error)
+      errorMsg = error.response.data.error;
+    else if (error.response) errorMsg = "server error, please try again later";
+    return errorMsg;
   };
 
-  const handleLogin = async (event) => {
-    event.preventDefault();
+  const addNote = async (noteObject) => {
     try {
-      const user = await loginService.login({ username, password });
-      window.localStorage.setItem("loggedNoteappUser", JSON.stringify(user));
-      setUser(user);
-      setUsername("");
-      setPassword("");
-    } catch {
-      setMessageType("error");
-      setMessage("wrong username or password");
-      setTimeout(() => {
-        setMessage(null);
-      }, 5000);
+      const returnedNote = await noteService.create(noteObject);
+      setNotes([...notes, returnedNote]);
+      sendNotification(`Note "${returnedNote.content}" added.`, "success");
+    } catch (error) {
+      sendNotification(getErrorMessage(error), "error");
     }
   };
 
-  const notesToShow = showAll ? notes : notes.filter((note) => note.important);
+  const login = async (credentials) => {
+    try {
+      const returnedUser = await loginService.login(credentials);
+      window.localStorage.setItem(
+        "loggedNoteappUser",
+        JSON.stringify(returnedUser),
+      );
+      setUser(returnedUser);
+    } catch (error) {
+      sendNotification(getErrorMessage(error), "error");
+    }
+  };
 
-  const toggleImportanceOf = (id) => {
-    const note = notes.find((n) => n.id === id);
-    const changedNote = { ...note, important: !note.important };
+  const toggleImportanceOf = async (id) => {
+    const noteToChange = notes.find((note) => note.id === id);
+    const changedNote = { ...noteToChange, important: !noteToChange.important };
 
-    noteService
-      .update(id, changedNote)
-      .then((returnedNote) => {
-        setNotes(notes.map((note) => (note.id === id ? returnedNote : note)));
-        setMessageType("success");
-        setMessage(`Note "${note.content}" importance is changed.`);
-      })
-      .catch(() => {
-        setMessageType("error");
-        setMessage(`Note ${note.content} was already removed from server`);
-        setTimeout(() => setMessage(null), 5000);
-        setNotes(notes.filter((n) => n.id !== id));
-      });
+    try {
+      const returnedNote = await noteService.update(id, changedNote);
+      setNotes(notes.map((note) => (note.id === id ? returnedNote : note)));
+      sendNotification(
+        `Note "${returnedNote.content}" importance is changed.`,
+        "success",
+      );
+    } catch (error) {
+      sendNotification(getErrorMessage(error), "error");
+      if (error.response && error.response.status === 404)
+        setNotes(notes.filter((note) => note.id !== id));
+    }
   };
 
   if (!notes) return null;
@@ -94,13 +103,7 @@ const App = () => {
       {!user && (
         <>
           <Togglable buttonLabel="log in">
-            <LoginForm
-              username={username}
-              password={password}
-              setUsername={setUsername}
-              setPassword={setPassword}
-              handleLogin={handleLogin}
-            />
+            <LoginForm login={login} />
           </Togglable>
           <br />
         </>
@@ -125,7 +128,7 @@ const App = () => {
       </ul>
 
       <div>
-        <button onClick={handleShowImportantClick}>
+        <button onClick={() => setShowAll(!showAll)}>
           show {showAll ? "important" : "all"} notes
         </button>
       </div>
