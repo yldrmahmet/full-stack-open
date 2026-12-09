@@ -82,6 +82,11 @@ const App = () => {
     }
   };
 
+  const logout = () => {
+    setUser(null);
+    window.localStorage.removeItem("loggedNoteappUser");
+  };
+
   const toggleImportanceOf = async (id) => {
     const noteToChange = notes.find((note) => note.id === id);
     const changedNote = { ...noteToChange, important: !noteToChange.important };
@@ -115,7 +120,11 @@ const App = () => {
       )}
       {user && (
         <>
-          <p>{user.name} logged in</p>
+          <p>
+            {user.name} logged in
+            <button onClick={logout}>logout</button>
+          </p>
+
           <Togglable buttonLabel="new note" ref={noteFormRef}>
             <NoteForm createNote={addNote} />
           </Togglable>
