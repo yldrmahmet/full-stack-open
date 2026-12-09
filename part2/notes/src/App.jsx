@@ -5,6 +5,7 @@ import Note from "./components/Note";
 import Notification from "./components/Notification";
 import Footer from "./components/Footer";
 import LoginForm from "./components/LoginForm";
+import Togglable from "./components/Togglable";
 
 const App = () => {
   const [notes, setNotes] = useState(null);
@@ -12,7 +13,6 @@ const App = () => {
   const [showAll, setShowAll] = useState(true);
   const [message, setMessage] = useState(null);
   const [messageType, setMessageType] = useState("error");
-  const [loginVisible, setLoginVisible] = useState(false);
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [user, setUser] = useState(() => {
@@ -100,29 +100,6 @@ const App = () => {
 
   if (!notes) return null;
 
-  const loginForm = () => {
-    const hideWhenVisible = { display: loginVisible ? "none" : "" };
-    const showWhenVisible = { display: loginVisible ? "" : "none" };
-
-    return (
-      <>
-        <div style={hideWhenVisible}>
-          <button onClick={() => setLoginVisible(true)}>log in</button>
-        </div>
-        <div style={showWhenVisible}>
-          <LoginForm
-            username={username}
-            password={password}
-            setUsername={setUsername}
-            setPassword={setPassword}
-            handleLogin={handleLogin}
-          />
-          <button onClick={() => setLoginVisible(false)}>cancel</button>
-        </div>
-      </>
-    );
-  };
-
   const noteForm = () => (
     <form onSubmit={addNote}>
       <input type="text" value={newNote} onChange={handleNoteChange} />
@@ -137,7 +114,16 @@ const App = () => {
 
       {!user && (
         <>
-          {loginForm()} <br />
+          <Togglable buttonLabel="log in">
+            <LoginForm
+              username={username}
+              password={password}
+              setUsername={setUsername}
+              setPassword={setPassword}
+              handleLogin={handleLogin}
+            />
+          </Togglable>
+          <br />
         </>
       )}
       {user && (

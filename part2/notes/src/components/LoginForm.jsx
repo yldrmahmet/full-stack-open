@@ -1,9 +1,9 @@
 const LoginForm = ({
-  handleLogin,
   username,
   password,
   setUsername,
   setPassword,
+  handleLogin,
 }) => {
   return (
     <>
