@@ -5,11 +5,11 @@ import Note from "./components/Note";
 import Notification from "./components/Notification";
 import Footer from "./components/Footer";
 import LoginForm from "./components/LoginForm";
+import NoteForm from "./components/NoteForm";
 import Togglable from "./components/Togglable";
 
 const App = () => {
   const [notes, setNotes] = useState(null);
-  const [newNote, setNewNote] = useState("a new note");
   const [showAll, setShowAll] = useState(true);
   const [message, setMessage] = useState(null);
   const [messageType, setMessageType] = useState("error");
@@ -26,7 +26,6 @@ const App = () => {
 
   useEffect(() => {
     noteService.getAll().then((initialNotes) => {
-      console.log(initialNotes);
       setNotes(initialNotes);
     });
   }, []);
@@ -35,25 +34,12 @@ const App = () => {
     if (user) noteService.setToken(user.token);
   }, [user]);
 
-  const addNote = (event) => {
-    event.preventDefault();
-    const noteObject = {
-      content: newNote,
-      important: Math.random() < 0.5,
-    };
-
+  const addNote = (noteObject) => {
     noteService.create(noteObject).then((returnedNote) => {
-      console.log(returnedNote);
       setNotes([...notes, returnedNote]);
-      setNewNote("");
       setMessageType("success");
       setMessage(`Note ${returnedNote.content} added.`);
     });
-  };
-
-  const handleNoteChange = (event) => {
-    console.log(event.target.value);
-    setNewNote(event.target.value);
   };
 
   const handleShowImportantClick = () => {
@@ -100,13 +86,6 @@ const App = () => {
 
   if (!notes) return null;
 
-  const noteForm = () => (
-    <form onSubmit={addNote}>
-      <input type="text" value={newNote} onChange={handleNoteChange} />
-      <button type="submit">save</button>
-    </form>
-  );
-
   return (
     <div>
       <h1>Notes</h1>
@@ -129,15 +108,12 @@ const App = () => {
       {user && (
         <>
           <p>{user.name} logged in</p>
-          {noteForm()}
+          <Togglable buttonLabel="new note">
+            <NoteForm createNote={addNote} />
+          </Togglable>
         </>
       )}
 
-      <div>
-        <button onClick={handleShowImportantClick}>
-          show {showAll ? "important" : "all"}
-        </button>
-      </div>
       <ul>
         {notesToShow.map((note) => (
           <Note
@@ -147,6 +123,12 @@ const App = () => {
           />
         ))}
       </ul>
+
+      <div>
+        <button onClick={handleShowImportantClick}>
+          show {showAll ? "important" : "all"} notes
+        </button>
+      </div>
 
       <Footer />
     </div>
