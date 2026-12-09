@@ -9,7 +9,7 @@ import NoteForm from "./components/NoteForm";
 import Togglable from "./components/Togglable";
 
 const App = () => {
-  const [notes, setNotes] = useState(null);
+  const [notes, setNotes] = useState([]);
   const [showAll, setShowAll] = useState(true);
   const [message, setMessage] = useState(null);
   const [messageType, setMessageType] = useState("error");
@@ -23,18 +23,6 @@ const App = () => {
   });
 
   const notesToShow = showAll ? notes : notes.filter((note) => note.important);
-
-  useEffect(() => {
-    const fetchData = async () => {
-      const initialNotes = await noteService.getAll();
-      setNotes(initialNotes);
-    };
-    fetchData();
-  }, []);
-
-  useEffect(() => {
-    if (user) noteService.setToken(user.token);
-  }, [user]);
 
   const sendNotification = (message, messageType) => {
     setMessageType(messageType);
@@ -51,6 +39,22 @@ const App = () => {
     else if (error.response) errorMsg = "server error, please try again later";
     return errorMsg;
   };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const initialNotes = await noteService.getAll();
+        setNotes(initialNotes);
+      } catch (error) {
+        sendNotification(getErrorMessage(error), "error");
+      }
+    };
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    if (user) noteService.setToken(user.token);
+  }, [user]);
 
   const addNote = async (noteObject) => {
     try {
@@ -92,8 +96,6 @@ const App = () => {
         setNotes(notes.filter((note) => note.id !== id));
     }
   };
-
-  if (!notes) return null;
 
   return (
     <div>
