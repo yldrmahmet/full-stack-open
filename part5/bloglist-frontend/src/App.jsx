@@ -1,16 +1,16 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import blogService from "./services/blogs";
+import loginService from "./services/login";
 import Blog from "./components/Blog";
 import Notification from "./components/Notification";
 import LoginForm from "./components/LoginForm";
-import blogService from "./services/blogs";
-import loginService from "./services/login";
+import Togglable from "./components/Togglable";
+import BlogForm from "./components/BlogForm";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
   const [message, setMessage] = useState(null);
   const [messageType, setMessageType] = useState("error");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
   const [user, setUser] = useState(() => {
     const loggedUserJSON = window.localStorage.getItem("loggedBlogappUser");
     if (loggedUserJSON) {
@@ -19,15 +19,8 @@ const App = () => {
     }
     return null;
   });
-  const [newBlog, setNewBlog] = useState({ title: "", author: "", url: "" });
 
-  useEffect(() => {
-    async function fetchBlogs() {
-      const blogs = await blogService.getAll();
-      setBlogs(blogs);
-    }
-    fetchBlogs();
-  }, []);
+  const blogFormRef = useRef();
 
   const sendNotification = (message, messageType) => {
     setMessageType(messageType);
@@ -45,13 +38,27 @@ const App = () => {
     return errorMsg;
   };
 
-  const addBlog = async (event) => {
-    event.preventDefault();
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const initialBlogs = await blogService.getAll();
+        setBlogs(initialBlogs);
+      } catch (error) {
+        sendNotification(getErrorMessage(error), "error");
+      }
+    };
+    fetchData();
+  }, []);
 
+  useEffect(() => {
+    if (user) blogService.setToken(user.token);
+  }, [user]);
+
+  const addBlog = async (blogObject) => {
     try {
-      const returnedBlog = await blogService.create(newBlog);
+      const returnedBlog = await blogService.create(blogObject);
+      blogFormRef.current.hide();
       setBlogs([...blogs, returnedBlog]);
-      setNewBlog({ title: "", author: "", url: "" });
       sendNotification(
         `New blog added. Title: ${returnedBlog.title} and Author: ${returnedBlog.author}`,
         "success",
@@ -61,98 +68,53 @@ const App = () => {
     }
   };
 
-  const handleLogin = async (event) => {
-    event.preventDefault();
+  const login = async (credentials) => {
     try {
-      const user = await loginService.login({ username, password });
-      window.localStorage.setItem("loggedBlogappUser", JSON.stringify(user));
-      setUser(user);
-      setUsername("");
-      setPassword("");
+      const returnedUser = await loginService.login(credentials);
+      window.localStorage.setItem(
+        "loggedBlogappUser",
+        JSON.stringify(returnedUser),
+      );
+      setUser(returnedUser);
     } catch (error) {
       sendNotification(getErrorMessage(error), "error");
     }
   };
 
-  const handleLogout = () => {
+  const logout = () => {
     setUser(null);
     window.localStorage.removeItem("loggedBlogappUser");
   };
 
-  useEffect(() => {
-    if (user) blogService.setToken(user.token);
-  }, [user]);
-
-  const blogForm = () => (
-    <form onSubmit={addBlog}>
-      <div>
-        <label>
-          title
-          <input
-            type="text"
-            value={newBlog.title}
-            onChange={(event) =>
-              setNewBlog({ ...newBlog, title: event.target.value })
-            }
-          />
-        </label>
-      </div>
-      <div>
-        <label>
-          author
-          <input
-            type="text"
-            value={newBlog.author}
-            onChange={(event) =>
-              setNewBlog({ ...newBlog, author: event.target.value })
-            }
-          />
-        </label>
-      </div>
-      <div>
-        <label>
-          url
-          <input
-            type="url"
-            value={newBlog.url}
-            onChange={(event) =>
-              setNewBlog({ ...newBlog, url: event.target.value })
-            }
-          />
-        </label>
-      </div>
-      <button type="submit">save</button>
-    </form>
-  );
-
-  const userBlogs = () =>
-    blogs.map((blog) => <Blog key={blog.id} blog={blog} />);
-
   return (
-    <div>
-      <h1>blogs</h1>
+    <>
+      <h1>Blogs</h1>
       <Notification message={message} messageType={messageType} />
+
       {!user && (
-        <LoginForm
-          handleLogin={handleLogin}
-          username={username}
-          password={password}
-          setUsername={setUsername}
-          setPassword={setPassword}
-        />
+        <>
+          <LoginForm login={login} />
+          <br />
+        </>
       )}
       {user && (
         <div>
           <p>
             {user.name} logged in
-            <button onClick={handleLogout}>logout</button>
+            <button onClick={logout}>logout</button>
           </p>
-          {userBlogs()}
+
+          {blogs.map((blog) => (
+            <Blog key={blog.id} blog={blog} />
+          ))}
           <br />
-          {blogForm()}
+
+          <Togglable buttonLabel="create new blog" ref={blogFormRef}>
+            <BlogForm createBlog={addBlog} />
+          </Togglable>
         </div>
       )}
-    </div>
+    </>
   );
 };
 
