@@ -119,13 +119,19 @@ const App = () => {
             <button onClick={logout}>logout</button>
           </p>
 
-          {blogs.map((blog) => (
-            <Blog
-              key={blog.id}
-              blog={blog}
-              likeBlog={() => likeBlog(blog.id)}
-            />
-          ))}
+          {blogs
+            .toSorted((a, b) => {
+              if (a.likes > b.likes) return -1;
+              else if (b.likes > a.likes) return 1;
+              else return 0;
+            })
+            .map((blog) => (
+              <Blog
+                key={blog.id}
+                blog={blog}
+                likeBlog={() => likeBlog(blog.id)}
+              />
+            ))}
           <br />
 
           <Togglable buttonLabel="create new blog" ref={blogFormRef}>
