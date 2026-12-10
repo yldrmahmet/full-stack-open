@@ -1,0 +1,36 @@
+# @name login
+POST http://localhost:8001/api/login HTTP/1.1
+Content-Type: application/json
+
+{ "username": "prof123", "password": "12345" }
+
+
+### create blog
+# @name blog
+POST http://localhost:8001/api/blogs/ HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+    "title": "meditations",
+    "author": "ahmet yıldırım",
+    "url": "https://www.maximusveritas.com/wp-content/uploads/2017/09/Marcus-Aurelius-Meditations.pdf",
+    "likes": 10
+}
+
+### update blog
+PUT http://localhost:8001/api/blogs/{{blog.response.body.id}} HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{login.response.body.token}}
+
+{
+    "title": "meditations",
+    "author": "marcus aurelius",
+    "url": "https://www.maximusveritas.com/wp-content/uploads/2017/09/Marcus-Aurelius-Meditations.pdf",
+    "likes": 11
+}
+
+### delete blog
+DELETE http://localhost:8001/api/blogs/{{blog.response.body.id}} HTTP/1.1
+content-type: application/json
+Authorization: Bearer {{login.response.body.token}}

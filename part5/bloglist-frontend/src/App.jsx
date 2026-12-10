@@ -86,6 +86,21 @@ const App = () => {
     window.localStorage.removeItem("loggedBlogappUser");
   };
 
+  const likeBlog = async (id) => {
+    const blogToChange = blogs.find((blog) => blog.id === id);
+    const changedBlog = { ...blogToChange, likes: blogToChange.likes + 1 };
+
+    try {
+      const returnedBlog = await blogService.update(id, changedBlog);
+      setBlogs(blogs.map((blog) => (blog.id === id ? returnedBlog : blog)));
+      sendNotification(`You liked blog.`, "success");
+    } catch (error) {
+      sendNotification(getErrorMessage(error), "error");
+      if (error.response && error.response.status === 404)
+        setBlogs(blogs.filter((blog) => blog.id !== id));
+    }
+  };
+
   return (
     <>
       <h1>Blogs</h1>
@@ -105,7 +120,11 @@ const App = () => {
           </p>
 
           {blogs.map((blog) => (
-            <Blog key={blog.id} blog={blog} />
+            <Blog
+              key={blog.id}
+              blog={blog}
+              likeBlog={() => likeBlog(blog.id)}
+            />
           ))}
           <br />
 
