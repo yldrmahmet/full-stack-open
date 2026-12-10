@@ -17,6 +17,7 @@ const BlogForm = ({ createBlog }) => {
           <input
             type="text"
             value={newBlog.title}
+            name="title"
             onChange={(event) =>
               setNewBlog({ ...newBlog, title: event.target.value })
             }
@@ -29,6 +30,7 @@ const BlogForm = ({ createBlog }) => {
           <input
             type="text"
             value={newBlog.author}
+            name="author"
             onChange={(event) =>
               setNewBlog({ ...newBlog, author: event.target.value })
             }
@@ -41,6 +43,7 @@ const BlogForm = ({ createBlog }) => {
           <input
             type="url"
             value={newBlog.url}
+            name="url"
             onChange={(event) =>
               setNewBlog({ ...newBlog, url: event.target.value })
             }

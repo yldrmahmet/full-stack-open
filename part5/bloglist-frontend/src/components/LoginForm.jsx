@@ -19,6 +19,7 @@ const LoginForm = ({ login }) => {
             <input
               type="text"
               value={username}
+              name="username"
               onChange={(event) => setUsername(event.target.value)}
             />
           </label>
@@ -29,6 +30,7 @@ const LoginForm = ({ login }) => {
             <input
               type="password"
               value={password}
+              name="password"
               onChange={(event) => setPassword(event.target.value)}
             />
           </label>

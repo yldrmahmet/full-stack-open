@@ -20,6 +20,7 @@ const NoteForm = ({ createNote }) => {
       <input
         type="text"
         value={newNote}
+        name="content"
         onChange={(event) => setNewNote(event.target.value)}
       />
       <button type="submit">save</button>
