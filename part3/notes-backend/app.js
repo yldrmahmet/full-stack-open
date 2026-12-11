@@ -1,30 +1,34 @@
-const express = require('express')
-const mongoose = require('mongoose')
-const config = require('./utils/config')
-const logger = require('./utils/logger')
-const middleware = require('./utils/middleware')
-const loginRouter = require('./controllers/login')
-const notesRouter = require('./controllers/notes')
-const usersRouter = require('./controllers/users')
+const express = require("express");
+const mongoose = require("mongoose");
+const config = require("./utils/config");
+const logger = require("./utils/logger");
+const middleware = require("./utils/middleware");
+const loginRouter = require("./controllers/login");
+const notesRouter = require("./controllers/notes");
+const usersRouter = require("./controllers/users");
 
-const app = express()
+const app = express();
 
-logger.info('connecting to', new URL(config.MONGODB_URI).host)
+logger.info("connecting to", new URL(config.MONGODB_URI).host);
 
 mongoose
   .connect(config.MONGODB_URI, { family: 4 })
-  .then(() => {logger.info('connected to MongoDB')})
-  .catch((error) => {logger.error('error connection to MongoDB:', error.message)})
+  .then(() => {
+    logger.info("connected to MongoDB");
+  })
+  .catch((error) => {
+    logger.error("error connection to MongoDB:", error.message);
+  });
 
-app.use(express.static('dist'))
-app.use(express.json())
-app.use(middleware.requestLogger)
+app.use(express.static("dist"));
+app.use(express.json());
+app.use(middleware.requestLogger);
 
-app.use('/api/login', loginRouter)
-app.use('/api/notes', notesRouter)
-app.use('/api/users', usersRouter)
+app.use("/api/login", loginRouter);
+app.use("/api/notes", notesRouter);
+app.use("/api/users", usersRouter);
 
-app.use(middleware.unknownEndpoint)
-app.use(middleware.errorHandler)
+app.use(middleware.unknownEndpoint);
+app.use(middleware.errorHandler);
 
-module.exports = app
+module.exports = app;

@@ -4,8 +4,8 @@ const Persons = ({ contacts, onClick }) => {
       {contacts.map((contact) => (
         <div key={contact.id}>
           <p>
-            {contact.name} {contact.number}
-            {" "}<button
+            {contact.name} {contact.number}{" "}
+            <button
               onClick={() => {
                 onClick(contact.id);
               }}

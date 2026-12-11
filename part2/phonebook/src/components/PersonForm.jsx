@@ -1,4 +1,10 @@
-const PersonForm = ({ name, number, onSubmit, onNameChange, onNumberChange }) => {
+const PersonForm = ({
+  name,
+  number,
+  onSubmit,
+  onNameChange,
+  onNumberChange,
+}) => {
   return (
     <form onSubmit={onSubmit}>
       <div>
