@@ -2,8 +2,8 @@ POST http://localhost:8001/api/users/ HTTP/1.1
 content-type: application/json
 
 {
-    "username": "prof123",
-    "name": "ahmetcan yildirim",
+    "username": "prof456",
+    "name": "mehmet yildirim",
     "password": "12345"
 }
 

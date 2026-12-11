@@ -14,8 +14,7 @@ const App = () => {
   const [user, setUser] = useState(() => {
     const loggedUserJSON = window.localStorage.getItem("loggedBlogappUser");
     if (loggedUserJSON) {
-      const user = JSON.parse(loggedUserJSON);
-      return user;
+      return JSON.parse(loggedUserJSON);
     }
     return null;
   });
@@ -54,20 +53,6 @@ const App = () => {
     if (user) blogService.setToken(user.token);
   }, [user]);
 
-  const addBlog = async (blogObject) => {
-    try {
-      const returnedBlog = await blogService.create(blogObject);
-      blogFormRef.current.hide();
-      setBlogs([...blogs, returnedBlog]);
-      sendNotification(
-        `New blog added. Title: ${returnedBlog.title} and Author: ${returnedBlog.author}`,
-        "success",
-      );
-    } catch (error) {
-      sendNotification(getErrorMessage(error), "error");
-    }
-  };
-
   const login = async (credentials) => {
     try {
       const returnedUser = await loginService.login(credentials);
@@ -86,6 +71,20 @@ const App = () => {
     window.localStorage.removeItem("loggedBlogappUser");
   };
 
+  const addBlog = async (blogObject) => {
+    try {
+      const returnedBlog = await blogService.create(blogObject);
+      blogFormRef.current.hide();
+      setBlogs([...blogs, returnedBlog]);
+      sendNotification(
+        `New blog added. Title: ${returnedBlog.title} and Author: ${returnedBlog.author}`,
+        "success",
+      );
+    } catch (error) {
+      sendNotification(getErrorMessage(error), "error");
+    }
+  };
+
   const likeBlog = async (id) => {
     const blogToChange = blogs.find((blog) => blog.id === id);
     const changedBlog = { ...blogToChange, likes: blogToChange.likes + 1 };
@@ -94,6 +93,24 @@ const App = () => {
       const returnedBlog = await blogService.update(id, changedBlog);
       setBlogs(blogs.map((blog) => (blog.id === id ? returnedBlog : blog)));
       sendNotification(`You liked blog.`, "success");
+    } catch (error) {
+      sendNotification(getErrorMessage(error), "error");
+      if (error.response && error.response.status === 404)
+        setBlogs(blogs.filter((blog) => blog.id !== id));
+    }
+  };
+
+  const removeBlog = async (id) => {
+    const blogToRemove = blogs.find((blog) => blog.id === id);
+    const confirmed = window.confirm(
+      `Remove blog ${blogToRemove.title} by ${blogToRemove.author}?`,
+    );
+    if (!confirmed) return;
+
+    try {
+      await blogService.remove(id);
+      setBlogs(blogs.filter((blog) => blog.id !== id));
+      sendNotification(`Removed blog`, "success");
     } catch (error) {
       sendNotification(getErrorMessage(error), "error");
       if (error.response && error.response.status === 404)
@@ -130,6 +147,8 @@ const App = () => {
                 key={blog.id}
                 blog={blog}
                 likeBlog={() => likeBlog(blog.id)}
+                removeBlog={() => removeBlog(blog.id)}
+                canRemove={user.username === blog.user?.username}
               />
             ))}
           <br />

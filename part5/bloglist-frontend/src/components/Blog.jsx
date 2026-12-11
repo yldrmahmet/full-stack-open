@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const Blog = ({ blog, likeBlog }) => {
+const Blog = ({ blog, likeBlog, removeBlog, canRemove }) => {
   const [showDetails, setShowDetails] = useState(false);
   const blogStyle = {
     paddingTop: 10,
@@ -8,6 +8,10 @@ const Blog = ({ blog, likeBlog }) => {
     border: "solid",
     borderWidth: 1,
     marginBottom: 5,
+  };
+
+  const removeButtonStyle = {
+    background: "#f44",
   };
 
   return (
@@ -26,6 +30,11 @@ const Blog = ({ blog, likeBlog }) => {
             <button onClick={likeBlog}>like</button>
           </div>
           <div>{blog.user?.name}</div>
+          {canRemove && (
+            <button style={removeButtonStyle} onClick={removeBlog}>
+              remove
+            </button>
+          )}
         </>
       )}
     </div>
