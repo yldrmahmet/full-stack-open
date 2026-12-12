@@ -16,8 +16,7 @@ const App = () => {
   const [user, setUser] = useState(() => {
     const loggedUserJSON = window.localStorage.getItem("loggedNoteappUser");
     if (loggedUserJSON) {
-      const user = JSON.parse(loggedUserJSON);
-      return user;
+      return JSON.parse(loggedUserJSON);
     }
     return null;
   });
