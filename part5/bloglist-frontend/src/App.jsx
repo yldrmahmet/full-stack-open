@@ -21,6 +21,24 @@ const App = () => {
 
   const blogFormRef = useRef();
 
+  const login = async (credentials) => {
+    try {
+      const returnedUser = await loginService.login(credentials);
+      window.localStorage.setItem(
+        "loggedBlogappUser",
+        JSON.stringify(returnedUser),
+      );
+      setUser(returnedUser);
+    } catch (error) {
+      handleError(error);
+    }
+  };
+
+  const logout = () => {
+    setUser(null);
+    window.localStorage.removeItem("loggedBlogappUser");
+  };
+
   const sendNotification = (message, messageType) => {
     setMessageType(messageType);
     setMessage(message);
@@ -37,39 +55,27 @@ const App = () => {
     return errorMsg;
   };
 
+  const handleError = (error) => {
+    sendNotification(getErrorMessage(error), "error");
+    if (error.response?.status === 401) logout();
+  };
+
   useEffect(() => {
     const fetchData = async () => {
       try {
         const initialBlogs = await blogService.getAll();
         setBlogs(initialBlogs);
       } catch (error) {
-        sendNotification(getErrorMessage(error), "error");
+        handleError(error);
       }
     };
     fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- handleError only calls setters and reads no state. As a dependency it would run this effect again on every render.
   }, []);
 
   useEffect(() => {
     if (user) blogService.setToken(user.token);
   }, [user]);
-
-  const login = async (credentials) => {
-    try {
-      const returnedUser = await loginService.login(credentials);
-      window.localStorage.setItem(
-        "loggedBlogappUser",
-        JSON.stringify(returnedUser),
-      );
-      setUser(returnedUser);
-    } catch (error) {
-      sendNotification(getErrorMessage(error), "error");
-    }
-  };
-
-  const logout = () => {
-    setUser(null);
-    window.localStorage.removeItem("loggedBlogappUser");
-  };
 
   const addBlog = async (blogObject) => {
     try {
@@ -81,7 +87,7 @@ const App = () => {
         "success",
       );
     } catch (error) {
-      sendNotification(getErrorMessage(error), "error");
+      handleError(error);
     }
   };
 
@@ -94,8 +100,8 @@ const App = () => {
       setBlogs(blogs.map((blog) => (blog.id === id ? returnedBlog : blog)));
       sendNotification(`You liked blog.`, "success");
     } catch (error) {
-      sendNotification(getErrorMessage(error), "error");
-      if (error.response && error.response.status === 404)
+      handleError(error);
+      if (error.response?.status === 404)
         setBlogs(blogs.filter((blog) => blog.id !== id));
     }
   };
@@ -112,8 +118,8 @@ const App = () => {
       setBlogs(blogs.filter((blog) => blog.id !== id));
       sendNotification(`Removed blog`, "success");
     } catch (error) {
-      sendNotification(getErrorMessage(error), "error");
-      if (error.response && error.response.status === 404)
+      handleError(error);
+      if (error.response?.status === 404)
         setBlogs(blogs.filter((blog) => blog.id !== id));
     }
   };
