@@ -21,6 +21,7 @@ const NoteForm = ({ createNote }) => {
         type="text"
         value={newNote}
         name="content"
+        placeholder="write note content here"
         onChange={(event) => setNewNote(event.target.value)}
       />
       <button type="submit">save</button>
