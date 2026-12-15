@@ -1,4 +1,5 @@
 import { screen, render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import Blog from "./Blog";
 
 describe("<Blog />", () => {
@@ -20,5 +21,26 @@ describe("<Blog />", () => {
     expect(titleWithAuthor).toBeDefined();
     expect(likes).toBeNull();
     expect(url).toBeNull();
+  });
+
+  test("after clicking the button, details are displayed", async () => {
+    const blog = {
+      title: "blog1",
+      author: "author1",
+      url: "url1",
+      likes: 10,
+    };
+
+    render(<Blog blog={blog} />);
+
+    const user = userEvent.setup();
+    const button = screen.getByText("view");
+    await user.click(button);
+
+    const likes = screen.getByText(`likes: ${blog.likes}`);
+    const url = screen.getByText(`${blog.url}`);
+
+    expect(likes).toBeDefined();
+    expect(url).toBeDefined();
   });
 });
