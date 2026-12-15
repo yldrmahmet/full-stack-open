@@ -43,4 +43,29 @@ describe("<Blog />", () => {
     expect(likes).toBeDefined();
     expect(url).toBeDefined();
   });
+
+  test("clicking the like button twice calls event handler twice", async () => {
+    const blog = {
+      title: "blog1",
+      author: "author1",
+      url: "url1",
+      likes: 10,
+    };
+
+    const mockHandler = vi.fn();
+
+    render(<Blog blog={blog} likeBlog={mockHandler} />);
+
+    const user = userEvent.setup();
+    const detailsButton = screen.getByText("view");
+    await user.click(detailsButton);
+
+    const likeButton = screen.getByText("like");
+    await user.click(likeButton);
+
+    console.log(mockHandler.mock.calls);
+    expect(mockHandler.mock.calls).toHaveLength(1);
+    await user.click(likeButton);
+    expect(mockHandler.mock.calls).toHaveLength(2);
+  });
 });
