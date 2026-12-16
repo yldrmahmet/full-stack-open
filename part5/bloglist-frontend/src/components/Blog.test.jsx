@@ -62,8 +62,6 @@ describe("<Blog />", () => {
 
     const likeButton = screen.getByText("like");
     await user.click(likeButton);
-
-    console.log(mockHandler.mock.calls);
     expect(mockHandler.mock.calls).toHaveLength(1);
     await user.click(likeButton);
     expect(mockHandler.mock.calls).toHaveLength(2);
