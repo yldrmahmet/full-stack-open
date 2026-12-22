@@ -1,7 +1,16 @@
-const { test, expect, describe, beforeEach } = require("@playwright/test");
+import { test, expect, describe, beforeEach } from "@playwright/test";
+import { loginWith, createNote } from "./helper";
 
-beforeEach(async ({ page }) => {
-  await page.goto("http://localhost:5173");
+beforeEach(async ({ page, request }) => {
+  await request.post("/api/testing/reset");
+  await request.post("/api/users", {
+    data: {
+      name: "Ahmet Yıldırım",
+      username: "yldrmahmet",
+      password: "yldrmahmet",
+    },
+  });
+  await page.goto("/");
 });
 
 describe("Note app", () => {
@@ -16,31 +25,46 @@ describe("Note app", () => {
   });
 
   test("user can log in", async ({ page }) => {
-    await page.getByRole("button", { name: "log in" }).click();
-    await page.getByLabel("username").fill("root");
-    await page.getByLabel("password").fill("sekret");
-    await page.getByRole("button", { name: "login" }).click();
-
+    await loginWith(page, "yldrmahmet", "yldrmahmet");
     await expect(page.getByText("logged in")).toBeVisible();
+  });
+
+  test("login fails with wrong password", async ({ page }) => {
+    await loginWith(page, "yldrmahmet", "wrong");
+
+    await expect(page.getByText("invalid username or password")).toBeVisible();
+
+    const errorDiv = page.locator(".error");
+    await expect(errorDiv).toContainText("invalid username or password");
+    await expect(errorDiv).toHaveCSS("border-style", "solid");
+    await expect(errorDiv).toHaveCSS("color", "rgb(255, 0, 0)");
+
+    await expect(page.getByText("Ahmet Yıldırım logged in")).not.toBeVisible();
   });
 
   describe("when logged in", () => {
     beforeEach(async ({ page }) => {
-      await page.getByRole("button", { name: "log in" }).click();
-      await page.getByLabel("username").fill("root");
-      await page.getByLabel("password").fill("sekret");
-      await page.getByRole("button", { name: "login" }).click();
+      await loginWith(page, "yldrmahmet", "yldrmahmet");
     });
 
     test("a new note can be created", async ({ page }) => {
-      await page.getByRole("button", { name: "new note" }).click();
-      await page.getByRole("textbox").fill("a note created by playwright");
-      await page.getByRole("button", { name: "save" }).click();
+      await createNote(page, "a note created by playwright");
       await expect(
         page
           .getByRole("listitem")
           .filter({ hasText: "a note created by playwright" }),
       ).toBeVisible();
+    });
+
+    describe("and a note exists", () => {
+      beforeEach(async ({ page }) => {
+        await createNote(page, "a note created by playwright");
+      });
+
+      test("importance can be changed", async ({ page }) => {
+        await page.getByRole("button", { name: "make no important" }).click();
+        await expect(page.getByText("make important")).toBeVisible();
+      });
     });
   });
 });
