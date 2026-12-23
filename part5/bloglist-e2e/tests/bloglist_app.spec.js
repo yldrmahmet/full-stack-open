@@ -72,6 +72,14 @@ describe("Blog app", () => {
         await expect(page.getByText("likes: 1")).toBeVisible();
         await expect(page.getByText("You liked blog.")).toBeVisible();
       });
+
+      test("a blog can be deleted", async ({ page }) => {
+        await page.getByRole("button", { name: "view" }).click();
+        page.on("dialog", (dialog) => dialog.accept());
+        await page.getByRole("button", { name: "remove" }).click();
+        await expect(page.getByText("test blog test author")).not.toBeVisible();
+        await expect(page.getByText("http://test.url")).not.toBeVisible();
+      });
     });
   });
 });
