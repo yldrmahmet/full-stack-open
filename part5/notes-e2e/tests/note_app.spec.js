@@ -32,8 +32,6 @@ describe("Note app", () => {
   test("login fails with wrong password", async ({ page }) => {
     await loginWith(page, "yldrmahmet", "wrong");
 
-    await expect(page.getByText("invalid username or password")).toBeVisible();
-
     const errorDiv = page.locator(".error");
     await expect(errorDiv).toContainText("invalid username or password");
     await expect(errorDiv).toHaveCSS("border-style", "solid");
