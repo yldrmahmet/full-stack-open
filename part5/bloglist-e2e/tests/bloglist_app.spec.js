@@ -102,5 +102,57 @@ describe("Blog app", () => {
         ).not.toBeVisible();
       });
     });
+
+    describe("and several blogs exist", () => {
+      beforeEach(async ({ page }) => {
+        await createBlog(page, {
+          title: "test blog1",
+          author: "test author1",
+          url: "http://test1.url",
+        });
+        await createBlog(page, {
+          title: "test blog2",
+          author: "test author2",
+          url: "http://test2.url",
+        });
+        await createBlog(page, {
+          title: "test blog3",
+          author: "test author3",
+          url: "http://test3.url",
+        });
+      });
+
+      test("blogs are ordered by likes, most liked first", async ({ page }) => {
+        const blog1 = page
+          .locator(".blog")
+          .filter({ hasText: "test blog1 test author1" });
+        const blog2 = page
+          .locator(".blog")
+          .filter({ hasText: "test blog2 test author2" });
+        const blog3 = page
+          .locator(".blog")
+          .filter({ hasText: "test blog3 test author3" });
+
+        await blog1.getByRole("button", { name: "view" }).click();
+        await blog2.getByRole("button", { name: "view" }).click();
+        await blog3.getByRole("button", { name: "view" }).click();
+
+        await blog3.getByRole("button", { name: "like" }).click();
+        await expect(blog3.getByText("likes: 1")).toBeVisible();
+
+        await blog3.getByRole("button", { name: "like" }).click();
+        await expect(blog3.getByText("likes: 2")).toBeVisible();
+
+        await blog2.getByRole("button", { name: "like" }).click();
+        await expect(blog2.getByText("likes: 1")).toBeVisible();
+
+        const blogs = page.locator(".blog");
+        await expect(blogs).toContainText([
+          "test blog3",
+          "test blog2",
+          "test blog1",
+        ]);
+      });
+    });
   });
 });
