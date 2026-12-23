@@ -1,5 +1,5 @@
 import { test, expect, beforeEach, describe } from "@playwright/test";
-import { loginWith } from "./helper";
+import { loginWith, createBlog } from "./helper";
 
 describe("Blog app", () => {
   beforeEach(async ({ page, request }) => {
@@ -38,6 +38,23 @@ describe("Blog app", () => {
       await expect(
         page.getByText("Ahmet Yıldırım logged in"),
       ).not.toBeVisible();
+    });
+  });
+
+  describe("When logged in", () => {
+    beforeEach(async ({ page }) => {
+      await loginWith(page, "yldrmahmet", "yldrmahmet");
+    });
+
+    test("a new blog can be created", async ({ page }) => {
+      await createBlog(page, {
+        title: "test blog",
+        author: "test author",
+        url: "http://test.url",
+      });
+
+      await expect(page.getByText("test blog test author")).toBeVisible();
+      await expect(page.getByRole("button", { name: "view" })).toBeVisible();
     });
   });
 });
