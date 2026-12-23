@@ -80,6 +80,27 @@ describe("Blog app", () => {
         await expect(page.getByText("test blog test author")).not.toBeVisible();
         await expect(page.getByText("http://test.url")).not.toBeVisible();
       });
+
+      test("only the user who added a blog sees its remove button", async ({
+        page,
+        request,
+      }) => {
+        await page.getByRole("button", { name: "logout" }).click();
+
+        await request.post("/api/users", {
+          data: {
+            name: "Mehmet Yıldırım",
+            username: "mehmet",
+            password: "mehmet",
+          },
+        });
+        await loginWith(page, "mehmet", "mehmet");
+        await page.getByRole("button", { name: "view" }).click();
+        await expect(page.getByText("http://test.url")).toBeVisible();
+        await expect(
+          page.getByRole("button", { name: "remove" }),
+        ).not.toBeVisible();
+      });
     });
   });
 });

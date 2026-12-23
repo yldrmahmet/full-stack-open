@@ -10,6 +10,7 @@ const createBlog = async (page, blog) => {
   await page.getByLabel("author").fill(blog.author);
   await page.getByLabel("url").fill(blog.url);
   await page.getByRole("button", { name: "save" }).click();
+  await page.getByText(blog.title + " " + blog.author).waitFor();
 };
 
 export { loginWith, createBlog };
