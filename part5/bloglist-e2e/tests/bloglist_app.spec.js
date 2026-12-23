@@ -56,5 +56,22 @@ describe("Blog app", () => {
       await expect(page.getByText("test blog test author")).toBeVisible();
       await expect(page.getByRole("button", { name: "view" })).toBeVisible();
     });
+
+    describe("and a blog exists", () => {
+      beforeEach(async ({ page }) => {
+        await createBlog(page, {
+          title: "test blog",
+          author: "test author",
+          url: "http://test.url",
+        });
+      });
+
+      test("a blog can be liked", async ({ page }) => {
+        await page.getByRole("button", { name: "view" }).click();
+        await page.getByRole("button", { name: "like" }).click();
+        await expect(page.getByText("likes: 1")).toBeVisible();
+        await expect(page.getByText("You liked blog.")).toBeVisible();
+      });
+    });
   });
 });
