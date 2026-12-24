@@ -26,7 +26,7 @@ describe("Note app", () => {
 
   test("user can log in", async ({ page }) => {
     await loginWith(page, "yldrmahmet", "yldrmahmet");
-    await expect(page.getByText("logged in")).toBeVisible();
+    await expect(page.getByText("Ahmet Yıldırım logged in")).toBeVisible();
   });
 
   test("login fails with wrong password", async ({ page }) => {
