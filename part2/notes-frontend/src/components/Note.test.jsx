@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Note from "./Note";
+import { MemoryRouter } from "react-router";
 
 describe("<Note />", () => {
   test("renders content", async () => {
@@ -9,7 +10,11 @@ describe("<Note />", () => {
       important: true,
     };
 
-    render(<Note note={note} />);
+    render(
+      <MemoryRouter>
+        <Note note={note} />
+      </MemoryRouter>,
+    );
 
     const element = screen.getByText(
       "Component testing is done with react-testing-library",
@@ -29,7 +34,11 @@ describe("<Note />", () => {
 
     const mockHandler = vi.fn();
 
-    render(<Note note={note} toggleImportance={mockHandler} />);
+    render(
+      <MemoryRouter>
+        <Note note={note} toggleImportance={mockHandler} />
+      </MemoryRouter>,
+    );
 
     const user = userEvent.setup();
     const button = screen.getByText("make no important");

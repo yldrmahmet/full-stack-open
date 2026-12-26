@@ -1,12 +1,17 @@
 import { render, screen } from "@testing-library/react";
 import NoteForm from "./NoteForm";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 
 test("<NoteForm /> updates parent state and calls onSubmit", async () => {
   const createNote = vi.fn();
   const user = userEvent.setup();
 
-  render(<NoteForm createNote={createNote} />);
+  render(
+    <MemoryRouter>
+      <NoteForm createNote={createNote} />
+    </MemoryRouter>,
+  );
 
   const input = screen.getByPlaceholderText("write note content here");
   const sendButton = screen.getByText("save");
