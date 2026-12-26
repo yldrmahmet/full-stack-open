@@ -1,9 +1,24 @@
-const Note = ({ note, toggleImportance }) => {
+import { useNavigate, useParams } from "react-router";
+
+const Note = ({ note, toggleImportance, deleteNote }) => {
+  const id = useParams().id;
+  const navigate = useNavigate();
+  if (!note) return null;
+
   const label = note.important ? "make no important" : "make important";
+
+  const handleDelete = () => {
+    if (window.confirm(`Delete note "${note.content}"?`)) {
+      deleteNote(id);
+      navigate("/notes");
+    }
+  };
+
   return (
     <li className="note">
       <span>{note.content}</span>
-      <button onClick={toggleImportance}>{label}</button>
+      <button onClick={() => toggleImportance(note.id)}>{label}</button>
+      <button onClick={handleDelete}>delete</button>
     </li>
   );
 };

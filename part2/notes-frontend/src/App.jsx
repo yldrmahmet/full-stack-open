@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { BrowserRouter as Router, Routes, Route, Link } from "react-router";
+import { Routes, Route, Link, useMatch } from "react-router";
 import noteService from "./services/notes";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
 import Footer from "./components/Footer";
 import LoginForm from "./components/LoginForm";
+import Note from "./components/Note";
 import NoteForm from "./components/NoteForm";
 import Togglable from "./components/Togglable";
 import NoteList from "./components/NoteList";
@@ -64,6 +65,16 @@ const App = () => {
     }
   };
 
+  const deleteNote = async (id) => {
+    try {
+      await noteService.remove(id);
+      setNotes(notes.filter((n) => n.id !== id));
+      sendNotification("Note deleted.", "success");
+    } catch (error) {
+      sendNotification(getErrorMessage(error), "error");
+    }
+  };
+
   const login = async (credentials) => {
     try {
       const returnedUser = await loginService.login(credentials);
@@ -104,59 +115,65 @@ const App = () => {
     padding: 5,
   };
 
+  const match = useMatch("/notes/:id");
+  const note = match ? notes.find((note) => note.id === match.params.id) : null;
+
   return (
     <div>
       <Notification message={message} messageType={messageType} />
 
-      <Router>
-        {/* navigation bar */}
-        <div>
-          <Link style={padding} to="/">
-            home
-          </Link>
-          <Link style={padding} to="/notes">
-            notes
-          </Link>
-          <Link style={padding} to="/create">
-            new note
-          </Link>
-        </div>
+      {/* navigation bar */}
+      <div>
+        <Link style={padding} to="/">
+          home
+        </Link>
+        <Link style={padding} to="/notes">
+          notes
+        </Link>
+        <Link style={padding} to="/create">
+          new note
+        </Link>
+      </div>
 
-        {/* login / logout */}
-        {!user && (
-          <Togglable buttonLabel="log in">
-            <LoginForm login={login} />
-          </Togglable>
-        )}
-        {user && (
-          <p>
-            {user.name} logged in
-            <button onClick={logout}>logout</button>
-          </p>
-        )}
+      {/* login / logout */}
+      {!user && (
+        <Togglable buttonLabel="log in">
+          <LoginForm login={login} />
+        </Togglable>
+      )}
+      {user && (
+        <p>
+          {user.name} logged in
+          <button onClick={logout}>logout</button>
+        </p>
+      )}
 
-        {/* main content */}
-        <Routes>
-          <Route
-            path="/notes"
-            element={
-              <NoteList notes={notes} toggleImportanceOf={toggleImportanceOf} />
-            }
-          />
-          <Route
-            path="/create"
-            element={
-              user ? (
-                <NoteForm createNote={addNote} />
-              ) : (
-                <p>You must log in to create a note.</p>
-              )
-            }
-          />
-          <Route path="/" element={<Home />} />
-        </Routes>
-        <Footer />
-      </Router>
+      {/* main content */}
+      <Routes>
+        <Route
+          path="/notes/:id"
+          element={
+            <Note
+              note={note}
+              toggleImportance={toggleImportanceOf}
+              deleteNote={deleteNote}
+            />
+          }
+        />
+        <Route path="/notes" element={<NoteList notes={notes} />} />
+        <Route
+          path="/create"
+          element={
+            user ? (
+              <NoteForm createNote={addNote} />
+            ) : (
+              <p>You must log in to create a note.</p>
+            )
+          }
+        />
+        <Route path="/" element={<Home />} />
+      </Routes>
+      <Footer />
     </div>
   );
 };
