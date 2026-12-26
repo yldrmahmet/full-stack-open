@@ -5,7 +5,7 @@ const Note = ({ note, toggleImportance, deleteNote }) => {
   const navigate = useNavigate();
   if (!note) return null;
 
-  const label = note.important ? "make no important" : "make important";
+  const label = note.important ? "make not important" : "make important";
 
   const handleDelete = () => {
     if (window.confirm(`Delete note "${note.content}"?`)) {

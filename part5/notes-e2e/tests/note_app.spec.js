@@ -67,7 +67,7 @@ describe("Note app", () => {
           .filter({ hasText: "second note" });
 
         await secondNoteElement
-          .getByRole("button", { name: "make no important" })
+          .getByRole("button", { name: "make not important" })
           .click();
 
         await expect(

@@ -41,7 +41,7 @@ describe("<Note />", () => {
     );
 
     const user = userEvent.setup();
-    const button = screen.getByText("make no important");
+    const button = screen.getByText("make not important");
     await user.click(button);
 
     expect(mockHandler.mock.calls).toHaveLength(1);
