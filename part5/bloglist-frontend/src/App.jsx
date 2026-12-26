@@ -1,11 +1,12 @@
 import { useState, useEffect, useRef } from "react";
+import { Link, Route, Routes, useNavigate } from "react-router";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
-import Blog from "./components/Blog";
 import Notification from "./components/Notification";
 import LoginForm from "./components/LoginForm";
 import Togglable from "./components/Togglable";
 import BlogForm from "./components/BlogForm";
+import BlogList from "./components/BlogList";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
@@ -19,6 +20,7 @@ const App = () => {
     return null;
   });
 
+  const navigate = useNavigate();
   const blogFormRef = useRef();
 
   const login = async (credentials) => {
@@ -29,14 +31,17 @@ const App = () => {
         JSON.stringify(returnedUser),
       );
       setUser(returnedUser);
+      navigate("/");
     } catch (error) {
-      handleError(error);
+      // 401 here means a wrong password. handleError would log out and leave this page.
+      sendNotification(getErrorMessage(error), "error");
     }
   };
 
   const logout = () => {
     setUser(null);
     window.localStorage.removeItem("loggedBlogappUser");
+    navigate("/");
   };
 
   const sendNotification = (message, messageType) => {
@@ -126,44 +131,47 @@ const App = () => {
 
   return (
     <>
-      <h1>Blogs</h1>
+      <div>
+        <Link style={{ padding: 5 }} to="/">
+          blogs
+        </Link>
+        {!user && (
+          <Link style={{ padding: 5 }} to="/login">
+            login
+          </Link>
+        )}
+        {user && <button onClick={logout}>logout ({user.name})</button>}
+      </div>
+
       <Notification message={message} messageType={messageType} />
 
-      {!user && (
-        <>
-          <LoginForm login={login} />
-          <br />
-        </>
-      )}
-      {user && (
-        <div>
-          <p>
-            {user.name} logged in
-            <button onClick={logout}>logout</button>
-          </p>
-
-          {blogs
-            .toSorted((a, b) => {
-              if (a.likes > b.likes) return -1;
-              else if (b.likes > a.likes) return 1;
-              else return 0;
-            })
-            .map((blog) => (
-              <Blog
-                key={blog.id}
-                blog={blog}
-                likeBlog={() => likeBlog(blog.id)}
-                removeBlog={() => removeBlog(blog.id)}
-                canRemove={user.username === blog.user?.username}
-              />
-            ))}
-          <br />
-
-          <Togglable buttonLabel="create new blog" ref={blogFormRef}>
-            <BlogForm createBlog={addBlog} />
-          </Togglable>
-        </div>
-      )}
+      <Routes>
+        <Route
+          path="/login"
+          element={
+            !user ? (
+              <LoginForm login={login} />
+            ) : (
+              <div>
+                <Togglable buttonLabel="create new blog" ref={blogFormRef}>
+                  <BlogForm createBlog={addBlog} />
+                </Togglable>
+              </div>
+            )
+          }
+        />
+        <Route
+          path="/"
+          element={
+            <BlogList
+              blogs={blogs}
+              likeBlog={likeBlog}
+              removeBlog={removeBlog}
+              user={user}
+            />
+          }
+        />
+      </Routes>
     </>
   );
 };
