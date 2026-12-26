@@ -1,16 +1,17 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
+import { BrowserRouter as Router, Routes, Route, Link } from "react-router";
 import noteService from "./services/notes";
 import loginService from "./services/login";
-import Note from "./components/Note";
 import Notification from "./components/Notification";
 import Footer from "./components/Footer";
 import LoginForm from "./components/LoginForm";
 import NoteForm from "./components/NoteForm";
 import Togglable from "./components/Togglable";
+import NoteList from "./components/NoteList";
+import Home from "./components/Home";
 
 const App = () => {
   const [notes, setNotes] = useState([]);
-  const [showAll, setShowAll] = useState(true);
   const [message, setMessage] = useState(null);
   const [messageType, setMessageType] = useState("error");
   const [user, setUser] = useState(() => {
@@ -20,10 +21,6 @@ const App = () => {
     }
     return null;
   });
-
-  const noteFormRef = useRef();
-
-  const notesToShow = showAll ? notes : notes.filter((note) => note.important);
 
   const sendNotification = (message, messageType) => {
     setMessageType(messageType);
@@ -54,13 +51,12 @@ const App = () => {
   }, []);
 
   useEffect(() => {
-    if (user) noteService.setToken(user.token);
+    noteService.setToken(user?.token);
   }, [user]);
 
   const addNote = async (noteObject) => {
     try {
       const returnedNote = await noteService.create(noteObject);
-      noteFormRef.current.hide();
       setNotes([...notes, returnedNote]);
       sendNotification(`Note "${returnedNote.content}" added.`, "success");
     } catch (error) {
@@ -104,49 +100,63 @@ const App = () => {
     }
   };
 
+  const padding = {
+    padding: 5,
+  };
+
   return (
     <div>
-      <h1>Notes</h1>
       <Notification message={message} messageType={messageType} />
 
-      {!user && (
-        <>
+      <Router>
+        {/* navigation bar */}
+        <div>
+          <Link style={padding} to="/">
+            home
+          </Link>
+          <Link style={padding} to="/notes">
+            notes
+          </Link>
+          <Link style={padding} to="/create">
+            new note
+          </Link>
+        </div>
+
+        {/* login / logout */}
+        {!user && (
           <Togglable buttonLabel="log in">
             <LoginForm login={login} />
           </Togglable>
-          <br />
-        </>
-      )}
-      {user && (
-        <>
+        )}
+        {user && (
           <p>
             {user.name} logged in
             <button onClick={logout}>logout</button>
           </p>
+        )}
 
-          <Togglable buttonLabel="new note" ref={noteFormRef}>
-            <NoteForm createNote={addNote} />
-          </Togglable>
-        </>
-      )}
-
-      <ul>
-        {notesToShow.map((note) => (
-          <Note
-            key={note.id}
-            note={note}
-            toggleImportance={() => toggleImportanceOf(note.id)}
+        {/* main content */}
+        <Routes>
+          <Route
+            path="/notes"
+            element={
+              <NoteList notes={notes} toggleImportanceOf={toggleImportanceOf} />
+            }
           />
-        ))}
-      </ul>
-
-      <div>
-        <button onClick={() => setShowAll(!showAll)}>
-          show {showAll ? "important" : "all"} notes
-        </button>
-      </div>
-
-      <Footer />
+          <Route
+            path="/create"
+            element={
+              user ? (
+                <NoteForm createNote={addNote} />
+              ) : (
+                <p>You must log in to create a note.</p>
+              )
+            }
+          />
+          <Route path="/" element={<Home />} />
+        </Routes>
+        <Footer />
+      </Router>
     </div>
   );
 };
