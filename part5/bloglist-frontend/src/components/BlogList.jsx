@@ -1,6 +1,6 @@
-import Blog from "./Blog";
+import { Link } from "react-router";
 
-const BlogList = ({ blogs, likeBlog, removeBlog, user }) => {
+const BlogList = ({ blogs }) => {
   return (
     <div>
       <h1>blogs</h1>
@@ -11,13 +11,10 @@ const BlogList = ({ blogs, likeBlog, removeBlog, user }) => {
           else return 0;
         })
         .map((blog) => (
-          <Blog
-            key={blog.id}
-            blog={blog}
-            likeBlog={() => likeBlog(blog.id)}
-            removeBlog={() => removeBlog(blog.id)}
-            canRemove={user && user.username === blog.user?.username}
-          />
+          <Link key={blog.id} to={`/blogs/${blog.id}`}>
+            {blog.title}
+            <br />
+          </Link>
         ))}
     </div>
   );

@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link, Route, Routes, useNavigate } from "react-router";
+import { Link, Route, Routes, useNavigate, useMatch } from "react-router";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
@@ -7,6 +7,7 @@ import LoginForm from "./components/LoginForm";
 import Togglable from "./components/Togglable";
 import BlogForm from "./components/BlogForm";
 import BlogList from "./components/BlogList";
+import Blog from "./components/Blog";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
@@ -97,6 +98,10 @@ const App = () => {
   };
 
   const likeBlog = async (id) => {
+    if (!user) {
+      sendNotification(`You must log in for like blogs`, "error");
+      return;
+    }
     const blogToChange = blogs.find((blog) => blog.id === id);
     const changedBlog = { ...blogToChange, likes: blogToChange.likes + 1 };
 
@@ -129,6 +134,9 @@ const App = () => {
     }
   };
 
+  const match = useMatch("/blogs/:id");
+  const blog = match ? blogs.find((blog) => blog.id === match.params.id) : null;
+
   return (
     <>
       <div>
@@ -147,6 +155,17 @@ const App = () => {
 
       <Routes>
         <Route
+          path="/blogs/:id"
+          element={
+            <Blog
+              blog={blog}
+              likeBlog={() => likeBlog(blog.id)}
+              removeBlog={() => removeBlog(blog.id)}
+              canRemove={user && user.username === blog?.user?.username}
+            />
+          }
+        />
+        <Route
           path="/login"
           element={
             !user ? (
@@ -160,17 +179,7 @@ const App = () => {
             )
           }
         />
-        <Route
-          path="/"
-          element={
-            <BlogList
-              blogs={blogs}
-              likeBlog={likeBlog}
-              removeBlog={removeBlog}
-              user={user}
-            />
-          }
-        />
+        <Route path="/" element={<BlogList blogs={blogs} />} />
       </Routes>
     </>
   );
