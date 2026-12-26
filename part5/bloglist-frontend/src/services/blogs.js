@@ -4,6 +4,10 @@ const baseUrl = "/api/blogs";
 let token;
 
 const setToken = (newToken) => {
+  if (!newToken) {
+    token = null;
+    return;
+  }
   token = `Bearer ${newToken}`;
 };
 

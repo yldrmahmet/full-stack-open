@@ -1,10 +1,9 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { Link, Route, Routes, useNavigate, useMatch } from "react-router";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
 import LoginForm from "./components/LoginForm";
-import Togglable from "./components/Togglable";
 import BlogForm from "./components/BlogForm";
 import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
@@ -22,7 +21,6 @@ const App = () => {
   });
 
   const navigate = useNavigate();
-  const blogFormRef = useRef();
 
   const login = async (credentials) => {
     try {
@@ -80,18 +78,18 @@ const App = () => {
   }, []);
 
   useEffect(() => {
-    if (user) blogService.setToken(user.token);
+    blogService.setToken(user?.token);
   }, [user]);
 
   const addBlog = async (blogObject) => {
     try {
       const returnedBlog = await blogService.create(blogObject);
-      blogFormRef.current.hide();
       setBlogs([...blogs, returnedBlog]);
       sendNotification(
         `New blog added. Title: ${returnedBlog.title} and Author: ${returnedBlog.author}`,
         "success",
       );
+      navigate("/");
     } catch (error) {
       handleError(error);
     }
@@ -99,7 +97,7 @@ const App = () => {
 
   const likeBlog = async (id) => {
     if (!user) {
-      sendNotification(`You must log in for like blogs`, "error");
+      sendNotification(`You must log in to like blogs`, "error");
       return;
     }
     const blogToChange = blogs.find((blog) => blog.id === id);
@@ -127,6 +125,7 @@ const App = () => {
       await blogService.remove(id);
       setBlogs(blogs.filter((blog) => blog.id !== id));
       sendNotification(`Removed blog`, "success");
+      navigate("/");
     } catch (error) {
       handleError(error);
       if (error.response?.status === 404)
@@ -143,6 +142,11 @@ const App = () => {
         <Link style={{ padding: 5 }} to="/">
           blogs
         </Link>
+        {user && (
+          <Link style={{ padding: 5 }} to="/create">
+            new blog
+          </Link>
+        )}
         {!user && (
           <Link style={{ padding: 5 }} to="/login">
             login
@@ -154,6 +158,7 @@ const App = () => {
       <Notification message={message} messageType={messageType} />
 
       <Routes>
+        <Route path="/create" element={<BlogForm createBlog={addBlog} />} />
         <Route
           path="/blogs/:id"
           element={
@@ -165,20 +170,7 @@ const App = () => {
             />
           }
         />
-        <Route
-          path="/login"
-          element={
-            !user ? (
-              <LoginForm login={login} />
-            ) : (
-              <div>
-                <Togglable buttonLabel="create new blog" ref={blogFormRef}>
-                  <BlogForm createBlog={addBlog} />
-                </Togglable>
-              </div>
-            )
-          }
-        />
+        <Route path="/login" element={!user && <LoginForm login={login} />} />
         <Route path="/" element={<BlogList blogs={blogs} />} />
       </Routes>
     </>
