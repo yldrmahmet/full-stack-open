@@ -120,7 +120,7 @@ const App = () => {
     try {
       await blogService.remove(id);
       setBlogs(blogs.filter((blog) => blog.id !== id));
-      sendNotification(`Removed blog`, "success");
+      sendNotification(`Removed blog.`, "success");
       navigate("/");
     } catch (error) {
       handleError(error);
