@@ -96,10 +96,6 @@ const App = () => {
   };
 
   const likeBlog = async (id) => {
-    if (!user) {
-      sendNotification(`You must log in to like blogs`, "error");
-      return;
-    }
     const blogToChange = blogs.find((blog) => blog.id === id);
     const changedBlog = { ...blogToChange, likes: blogToChange.likes + 1 };
 
@@ -164,9 +160,9 @@ const App = () => {
           element={
             <Blog
               blog={blog}
+              user={user}
               likeBlog={() => likeBlog(blog.id)}
               removeBlog={() => removeBlog(blog.id)}
-              canRemove={user && user.username === blog?.user?.username}
             />
           }
         />

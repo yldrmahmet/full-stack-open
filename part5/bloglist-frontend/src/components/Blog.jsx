@@ -1,4 +1,4 @@
-const Blog = ({ blog, likeBlog, removeBlog, canRemove }) => {
+const Blog = ({ blog, user, likeBlog, removeBlog }) => {
   if (!blog) return null;
   const blogStyle = {
     paddingTop: 10,
@@ -12,6 +12,8 @@ const Blog = ({ blog, likeBlog, removeBlog, canRemove }) => {
     background: "#f44",
   };
 
+  const canRemove = user && user.username === blog.user?.username;
+
   return (
     <div style={blogStyle} className="blog">
       <div>
@@ -20,7 +22,7 @@ const Blog = ({ blog, likeBlog, removeBlog, canRemove }) => {
       <div>{blog.url}</div>
       <div>
         likes: {blog.likes}
-        <button onClick={likeBlog}>like</button>
+        {user && <button onClick={likeBlog}>like</button>}
       </div>
       <div>{blog.user?.name}</div>
       {canRemove && (
