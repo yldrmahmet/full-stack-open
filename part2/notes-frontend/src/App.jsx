@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Routes, Route, Link, useMatch } from "react-router";
+import { Container, AppBar, Toolbar, Button } from "@mui/material";
 import noteService from "./services/notes";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
@@ -111,29 +112,27 @@ const App = () => {
     }
   };
 
-  const padding = {
-    padding: 5,
-  };
+  const style = { "&:hover": { bgcolor: "rgba(255,255,255,0.3)" } };
 
   const match = useMatch("/notes/:id");
   const note = match ? notes.find((note) => note.id === match.params.id) : null;
 
   return (
-    <div>
-      <Notification message={message} messageType={messageType} />
-
+    <Container>
       {/* navigation bar */}
-      <div>
-        <Link style={padding} to="/">
-          home
-        </Link>
-        <Link style={padding} to="/notes">
-          notes
-        </Link>
-        <Link style={padding} to="/create">
-          new note
-        </Link>
-      </div>
+      <AppBar position="static">
+        <Toolbar>
+          <Button color="inherit" component={Link} to="/" sx={style}>
+            home
+          </Button>
+          <Button color="inherit" component={Link} to="/notes" sx={style}>
+            notes
+          </Button>
+          <Button color="inherit" component={Link} to="/create" sx={style}>
+            new note
+          </Button>
+        </Toolbar>
+      </AppBar>
 
       {/* login / logout */}
       {!user && (
@@ -143,10 +142,14 @@ const App = () => {
       )}
       {user && (
         <p>
-          {user.name} logged in
-          <button onClick={logout}>logout</button>
+          {user.name} logged in{" "}
+          <Button variant="contained" onClick={logout}>
+            logout
+          </Button>
         </p>
       )}
+
+      <Notification message={message} messageType={messageType} />
 
       {/* main content */}
       <Routes>
@@ -174,7 +177,7 @@ const App = () => {
         <Route path="/" element={<Home />} />
       </Routes>
       <Footer />
-    </div>
+    </Container>
   );
 };
 

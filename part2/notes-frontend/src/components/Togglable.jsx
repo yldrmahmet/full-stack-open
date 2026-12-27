@@ -1,4 +1,5 @@
 import { useImperativeHandle, useState } from "react";
+import { Button } from "@mui/material";
 
 const Togglable = ({ children, buttonLabel, ref }) => {
   const [visible, setVisible] = useState(false);
@@ -13,11 +14,23 @@ const Togglable = ({ children, buttonLabel, ref }) => {
   return (
     <>
       <div style={hideWhenVisible}>
-        <button onClick={() => setVisible(true)}>{buttonLabel}</button>
+        <Button
+          variant="contained"
+          onClick={() => setVisible(true)}
+          style={{ marginTop: 5, marginBottom: 5 }}
+        >
+          {buttonLabel}
+        </Button>
       </div>
       <div style={showWhenVisible}>
         {children}
-        <button onClick={() => setVisible(false)}>cancel</button>
+        <Button
+          variant="contained"
+          onClick={() => setVisible(false)}
+          style={{ marginTop: 5, marginBottom: 5 }}
+        >
+          cancel
+        </Button>
       </div>
     </>
   );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
+import { TextField, Button } from "@mui/material";
 
 const NoteForm = ({ createNote }) => {
   const [newNote, setNewNote] = useState("");
@@ -20,14 +21,18 @@ const NoteForm = ({ createNote }) => {
   return (
     <form onSubmit={addNote}>
       <h2>Create a new note</h2>
-      <input
+      <TextField
         type="text"
         value={newNote}
         name="content"
         placeholder="write note content here"
         onChange={(event) => setNewNote(event.target.value)}
       />
-      <button type="submit">save</button>
+      <div>
+        <Button variant="contained" type="submit" style={{ marginTop: 10 }}>
+          save
+        </Button>
+      </div>
     </form>
   );
 };
