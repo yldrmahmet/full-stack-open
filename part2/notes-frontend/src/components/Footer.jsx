@@ -1,16 +1,18 @@
-const Footer = () => {
-  const footerStyle = {
-    color: "green",
-    fontStyle: "italic",
-  };
+import styled from "@emotion/styled";
 
+const FooterBox = styled.div`
+  background: Chocolate;
+  padding: 1em;
+  margin-top: 1em;
+`;
+
+const Footer = () => {
   return (
-    <div style={footerStyle}>
-      <br />
+    <FooterBox>
       <p>
         Note app, Department of Computer Science, University of Helsinki 2025
       </p>
-    </div>
+    </FooterBox>
   );
 };
 
