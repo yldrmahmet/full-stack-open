@@ -3,6 +3,7 @@ import { Link } from "react-router";
 const BlogList = ({ blogs }) => {
   return (
     <div>
+      <h2>blog app</h2>
       {blogs
         .toSorted((a, b) => {
           if (a.likes > b.likes) return -1;

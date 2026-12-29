@@ -15,11 +15,13 @@ describe("<Blog />", () => {
     render(<Blog blog={blog} />);
     screen.debug();
 
-    const titleWithAuthor = screen.getByText(`${blog.title} ${blog.author}`);
-    const likes = screen.getByText(`likes: ${blog.likes}`);
+    const title = screen.getByText(`${blog.title}`);
+    const author = screen.getByText(`by ${blog.author}`);
+    const likes = screen.getByText(`${blog.likes} likes`);
     const url = screen.getByText(`${blog.url}`);
 
-    expect(titleWithAuthor).toBeDefined();
+    expect(title).toBeDefined();
+    expect(author).toBeDefined();
     expect(likes).toBeDefined();
     expect(url).toBeDefined();
 

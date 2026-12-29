@@ -75,7 +75,7 @@ describe("Blog app", () => {
 
       test("a blog can be liked", async ({ page }) => {
         await page.getByRole("button", { name: "like" }).click();
-        await expect(page.getByText("likes: 1")).toBeVisible();
+        await expect(page.getByText("1 likes")).toBeVisible();
         await expect(page.getByText("You liked blog.")).toBeVisible();
       });
 
