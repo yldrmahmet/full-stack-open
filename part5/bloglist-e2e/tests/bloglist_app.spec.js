@@ -37,10 +37,8 @@ describe("Blog app", () => {
     test("fails with wrong credentials", async ({ page }) => {
       await loginWith(page, "yldrmahmet", "wrong");
 
-      const errorDiv = page.locator(".error");
-      await expect(errorDiv).toContainText("invalid username or password");
-      await expect(errorDiv).toHaveCSS("border-style", "solid");
-      await expect(errorDiv).toHaveCSS("color", "rgb(255, 0, 0)");
+      const error = page.getByRole("alert");
+      await expect(error).toContainText("invalid username or password");
 
       await expect(
         page.getByRole("button", { name: "logout (Ahmet Yıldırım)" }),

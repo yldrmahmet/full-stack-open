@@ -12,7 +12,7 @@ const BlogForm = ({ createBlog }) => {
 
   return (
     <>
-      <h1>create new</h1>
+      <h2>create new</h2>
       <form onSubmit={addBlog}>
         <Stack spacing={2} sx={{ alignItems: "start", maxWidth: "400px" }}>
           <TextField

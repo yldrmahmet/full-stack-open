@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, Route, Routes, useNavigate, useMatch } from "react-router";
+import { AppBar, Container, Toolbar, Button, Typography } from "@mui/material";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
 import Notification from "./components/Notification";
@@ -133,23 +134,47 @@ const App = () => {
   const blog = match ? blogs.find((blog) => blog.id === match.params.id) : null;
 
   return (
-    <>
-      <div>
-        <Link style={{ padding: 5 }} to="/">
-          blogs
-        </Link>
-        {user && (
-          <Link style={{ padding: 5 }} to="/create">
-            new blog
-          </Link>
-        )}
-        {!user && (
-          <Link style={{ padding: 5 }} to="/login">
-            login
-          </Link>
-        )}
-        {user && <button onClick={logout}>logout ({user.name})</button>}
-      </div>
+    <Container>
+      <AppBar position="static">
+        <Toolbar>
+          <Typography variant="h5" component="h1" sx={{ flexGrow: 1 }}>
+            Blog app
+          </Typography>
+          <Button
+            color="inherit"
+            component={Link}
+            style={{ padding: 5 }}
+            to="/"
+          >
+            blogs
+          </Button>
+          {user && (
+            <Button
+              color="inherit"
+              component={Link}
+              style={{ padding: 5 }}
+              to="/create"
+            >
+              new blog
+            </Button>
+          )}
+          {!user && (
+            <Button
+              color="inherit"
+              component={Link}
+              style={{ padding: 5 }}
+              to="/login"
+            >
+              login
+            </Button>
+          )}
+          {user && (
+            <Button color="inherit" onClick={logout}>
+              logout ({user.name})
+            </Button>
+          )}
+        </Toolbar>
+      </AppBar>
 
       <Notification message={message} messageType={messageType} />
 
@@ -169,7 +194,7 @@ const App = () => {
         <Route path="/login" element={!user && <LoginForm login={login} />} />
         <Route path="/" element={<BlogList blogs={blogs} />} />
       </Routes>
-    </>
+    </Container>
   );
 };
 
