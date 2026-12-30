@@ -11,8 +11,7 @@ import Blog from "./components/Blog";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
-  const [message, setMessage] = useState(null);
-  const [messageType, setMessageType] = useState("error");
+  const [notification, setNotification] = useState(null);
   const [user, setUser] = useState(() => {
     const loggedUserJSON = window.localStorage.getItem("loggedBlogappUser");
     if (loggedUserJSON) {
@@ -44,11 +43,10 @@ const App = () => {
     navigate("/");
   };
 
-  const sendNotification = (message, messageType) => {
-    setMessageType(messageType);
-    setMessage(message);
+  const sendNotification = (message, type) => {
+    setNotification({ message, type });
     setTimeout(() => {
-      setMessage(null);
+      setNotification(null);
     }, 5000);
   };
 
@@ -176,7 +174,7 @@ const App = () => {
         </Toolbar>
       </AppBar>
 
-      <Notification message={message} messageType={messageType} />
+      <Notification notification={notification} />
 
       <Routes>
         <Route path="/create" element={<BlogForm createBlog={addBlog} />} />
