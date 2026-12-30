@@ -3,8 +3,8 @@ const mongoose = require("mongoose");
 const noteSchema = new mongoose.Schema({
   content: {
     type: String,
-    minLength: 5,
-    required: true,
+    minLength: [5, "Note must be at least 5 characters"],
+    required: [true, "Please write a note first"],
   },
   important: Boolean,
   user: {
