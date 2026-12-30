@@ -7,7 +7,6 @@ const BlogForm = ({ createBlog }) => {
   const addBlog = (event) => {
     event.preventDefault();
     createBlog(newBlog);
-    setNewBlog({ title: "", author: "", url: "" });
   };
 
   return (
