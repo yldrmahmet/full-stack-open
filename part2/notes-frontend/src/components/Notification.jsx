@@ -1,10 +1,13 @@
 import { Alert } from "@mui/material";
 
-const Notification = ({ message, messageType }) => {
-  if (!message) return null;
+const Notification = ({ notification }) => {
+  if (!notification) return null;
   return (
-    <Alert style={{ marginTop: 10, marginBottom: 10 }} severity={messageType}>
-      {message}
+    <Alert
+      style={{ marginTop: 10, marginBottom: 10 }}
+      severity={notification.type}
+    >
+      {notification.message}
     </Alert>
   );
 };

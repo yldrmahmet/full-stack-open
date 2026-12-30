@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Routes, Route, Link, useMatch } from "react-router";
+import { Routes, Route, Link, useMatch, useNavigate } from "react-router";
 import { Container, AppBar, Toolbar, Button } from "@mui/material";
 import noteService from "./services/notes";
 import loginService from "./services/login";
@@ -14,8 +14,7 @@ import Home from "./components/Home";
 
 const App = () => {
   const [notes, setNotes] = useState([]);
-  const [message, setMessage] = useState(null);
-  const [messageType, setMessageType] = useState("error");
+  const [notification, setNotification] = useState(null);
   const [user, setUser] = useState(() => {
     const loggedUserJSON = window.localStorage.getItem("loggedNoteappUser");
     if (loggedUserJSON) {
@@ -24,11 +23,12 @@ const App = () => {
     return null;
   });
 
-  const sendNotification = (message, messageType) => {
-    setMessageType(messageType);
-    setMessage(message);
+  const navigate = useNavigate();
+
+  const sendNotification = (message, type) => {
+    setNotification({ message: message, type: type });
     setTimeout(() => {
-      setMessage(null);
+      setNotification(null);
     }, 5000);
   };
 
@@ -60,6 +60,8 @@ const App = () => {
     try {
       const returnedNote = await noteService.create(noteObject);
       setNotes([...notes, returnedNote]);
+
+      navigate("/notes");
       sendNotification(`Note "${returnedNote.content}" added.`, "success");
     } catch (error) {
       sendNotification(getErrorMessage(error), "error");
@@ -149,7 +151,7 @@ const App = () => {
         </p>
       )}
 
-      <Notification message={message} messageType={messageType} />
+      <Notification notification={notification} />
 
       {/* main content */}
       <Routes>
