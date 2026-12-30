@@ -49,14 +49,7 @@ describe("POST /api/users", () => {
     const newUser = usersAtEnd.find((user) => user.username === "aa");
     assert(!newUser);
     assert(
-      response.body.error.includes(
-        "User validation failed: username: Path `username`",
-      ),
-    );
-    assert(
-      response.body.error.includes(
-        "is shorter than the minimum allowed length",
-      ),
+      response.body.error.includes("Username must be at least 3 characters"),
     );
     assert.strictEqual(usersAtEnd.length, usersAtStart.length);
   });
@@ -99,11 +92,7 @@ describe("POST /api/users", () => {
 
     const newUser = usersAtEnd.find((user) => user.name === "ahmet yildirim");
     assert(!newUser);
-    assert(
-      response.body.error.includes(
-        "User validation failed: username: Path `username` is required.",
-      ),
-    );
+    assert(response.body.error.includes("Please write a username"));
     assert.strictEqual(usersAtEnd.length, usersAtStart.length);
   });
 
