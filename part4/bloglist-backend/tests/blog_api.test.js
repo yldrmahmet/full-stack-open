@@ -211,6 +211,17 @@ describe("DELETE /api/blogs/:id", () => {
 });
 
 describe("PUT /api/blogs/:id", () => {
+  let ownBlog;
+
+  beforeEach(async () => {
+    const response = await api
+      .post("/api/blogs")
+      .set("Authorization", `Bearer ${token}`)
+      .send(newBlog)
+      .expect(201)
+      .expect("Content-Type", /application\/json/);
+    ownBlog = response.body;
+  });
   test("updates the likes of a blog", async () => {
     const blogsAtStart = await helper.blogsInDb();
     const blogToUpdate = blogsAtStart[0];
@@ -223,6 +234,7 @@ describe("PUT /api/blogs/:id", () => {
 
     await api
       .put(`/api/blogs/${blogToUpdate.id}`)
+      .set("Authorization", `Bearer ${token}`)
       .send(blogWithUpdate)
       .expect(200)
       .expect("Content-Type", /application\/json/);
@@ -232,6 +244,25 @@ describe("PUT /api/blogs/:id", () => {
 
     assert.strictEqual(updatedBlog.likes, blogWithUpdate.likes);
     assert.strictEqual(blogsAtEnd.length, blogsAtStart.length);
+  });
+
+  test("fails with 401 if token is missing", async () => {
+    const response = await api
+      .put(`/api/blogs/${ownBlog.id}`)
+      .send({
+        title: ownBlog.title,
+        author: ownBlog.author,
+        url: ownBlog.url,
+        likes: ownBlog.likes + 1,
+      })
+      .expect(401)
+      .expect("Content-Type", /application\/json/);
+
+    const blogsAtEnd = await helper.blogsInDb();
+    const notUpdatedBlog = blogsAtEnd.find((blog) => blog.id === ownBlog.id);
+    assert.strictEqual(ownBlog.likes, notUpdatedBlog.likes);
+    assert.strictEqual(blogsAtEnd.length, helper.initialBlogs.length + 1);
+    assert.strictEqual(response.body.error, "token invalid");
   });
 });
 

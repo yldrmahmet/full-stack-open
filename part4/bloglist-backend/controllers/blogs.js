@@ -47,22 +47,26 @@ blogsRouter.delete("/:id", userExtractor, async (request, response) => {
   }
 });
 
-blogsRouter.put("/:id", async (request, response) => {
+blogsRouter.put("/:id", userExtractor, async (request, response) => {
   const { title, author, url, likes } = request.body;
-  const blog = await Blog.findById(request.params.id).populate("user", {
-    username: 1,
-    name: 1,
-  });
+  const user = request.user;
+
+  const blog = await Blog.findById(request.params.id);
 
   if (!blog) {
     return response.status(404).end();
   }
-  blog.title = title;
-  blog.author = author;
-  blog.url = url;
+
+  if (blog.user && blog.user.toString() === user.id) {
+    blog.title = title;
+    blog.author = author;
+    blog.url = url;
+  }
+
   blog.likes = likes;
 
   const updatedBlog = await blog.save();
+  await updatedBlog.populate("user", { username: 1, name: 1 });
   response.json(updatedBlog);
 });
 
