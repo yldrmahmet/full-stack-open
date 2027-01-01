@@ -83,7 +83,7 @@ const App = () => {
   const addBlog = async (blogObject) => {
     try {
       const returnedBlog = await blogService.create(blogObject);
-      setBlogs([...blogs, returnedBlog]);
+      setBlogs((currentBlogs) => [...currentBlogs, returnedBlog]);
       sendNotification(
         `New blog added. Title: ${returnedBlog.title} and Author: ${returnedBlog.author}`,
         "success",
@@ -100,12 +100,16 @@ const App = () => {
 
     try {
       const returnedBlog = await blogService.update(id, changedBlog);
-      setBlogs(blogs.map((blog) => (blog.id === id ? returnedBlog : blog)));
+      setBlogs((currentBlogs) =>
+        currentBlogs.map((blog) => (blog.id === id ? returnedBlog : blog)),
+      );
       sendNotification(`You liked blog.`, "success");
     } catch (error) {
       handleError(error);
       if (error.response?.status === 404)
-        setBlogs(blogs.filter((blog) => blog.id !== id));
+        setBlogs((currentBlogs) =>
+          currentBlogs.filter((blog) => blog.id !== id),
+        );
     }
   };
 
@@ -118,13 +122,15 @@ const App = () => {
 
     try {
       await blogService.remove(id);
-      setBlogs(blogs.filter((blog) => blog.id !== id));
+      setBlogs((currentBlogs) => currentBlogs.filter((blog) => blog.id !== id));
       sendNotification(`Removed blog.`, "success");
       navigate("/");
     } catch (error) {
       handleError(error);
       if (error.response?.status === 404)
-        setBlogs(blogs.filter((blog) => blog.id !== id));
+        setBlogs((currentBlogs) =>
+          currentBlogs.filter((blog) => blog.id !== id),
+        );
     }
   };
 
