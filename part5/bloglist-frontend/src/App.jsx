@@ -1,13 +1,14 @@
 import { useState, useEffect } from "react";
-import { Link, Route, Routes, useNavigate, useMatch } from "react-router";
-import { AppBar, Container, Toolbar, Button, Typography } from "@mui/material";
+import { Route, Routes, useNavigate, useMatch, Navigate } from "react-router";
+import { Alert, Container, Typography } from "@mui/material";
 import blogService from "./services/blogs";
 import loginService from "./services/login";
-import Notification from "./components/Notification";
+import getErrorMessage from "./utils/getErrorMessage";
 import LoginForm from "./components/LoginForm";
 import BlogForm from "./components/BlogForm";
 import BlogList from "./components/BlogList";
 import Blog from "./components/Blog";
+import Header from "./components/Header";
 
 const App = () => {
   const [blogs, setBlogs] = useState([]);
@@ -48,14 +49,6 @@ const App = () => {
     setTimeout(() => {
       setNotification(null);
     }, 5000);
-  };
-
-  const getErrorMessage = (error) => {
-    let errorMsg = "please check your internet connection";
-    if (error.response && error.response.data.error)
-      errorMsg = error.response.data.error;
-    else if (error.response) errorMsg = "server error, please try again later";
-    return errorMsg;
   };
 
   const handleError = (error) => {
@@ -139,51 +132,16 @@ const App = () => {
 
   return (
     <Container>
-      <AppBar position="static">
-        <Toolbar>
-          <Typography variant="h5" component="h1" sx={{ flexGrow: 1 }}>
-            Blog app
-          </Typography>
-          <Button
-            color="inherit"
-            component={Link}
-            style={{ padding: 5 }}
-            to="/"
-          >
-            blogs
-          </Button>
-          {user && (
-            <Button
-              color="inherit"
-              component={Link}
-              style={{ padding: 5 }}
-              to="/create"
-            >
-              new blog
-            </Button>
-          )}
-          {!user && (
-            <Button
-              color="inherit"
-              component={Link}
-              style={{ padding: 5 }}
-              to="/login"
-            >
-              login
-            </Button>
-          )}
-          {user && (
-            <Button color="inherit" onClick={logout}>
-              logout ({user.name})
-            </Button>
-          )}
-        </Toolbar>
-      </AppBar>
+      <Header user={user} logout={logout} />
 
-      <Notification notification={notification} />
+      {notification && (
+        <Alert sx={{ marginY: 1 }} severity={notification.type}>
+          {notification.message}
+        </Alert>
+      )}
 
       <Routes>
-        <Route path="/create" element={<BlogForm createBlog={addBlog} />} />
+        <Route path="/" element={<BlogList blogs={blogs} />} />
         <Route
           path="/blogs/:id"
           element={
@@ -195,8 +153,24 @@ const App = () => {
             />
           }
         />
-        <Route path="/login" element={!user && <LoginForm login={login} />} />
-        <Route path="/" element={<BlogList blogs={blogs} />} />
+        <Route
+          path="/create"
+          element={
+            user ? <BlogForm createBlog={addBlog} /> : <Navigate to="/" />
+          }
+        />
+        <Route
+          path="/login"
+          element={user ? <Navigate to="/" /> : <LoginForm login={login} />}
+        />
+        <Route
+          path="*"
+          element={
+            <Typography variant="h5" component="h2">
+              page not found
+            </Typography>
+          }
+        />
       </Routes>
     </Container>
   );

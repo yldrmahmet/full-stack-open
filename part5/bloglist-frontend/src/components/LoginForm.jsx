@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button, TextField, Stack } from "@mui/material";
+import { TextField } from "@mui/material";
+import FormLayout from "./FormLayout";
 
 const LoginForm = ({ login }) => {
   const [username, setUsername] = useState("");
@@ -11,32 +12,26 @@ const LoginForm = ({ login }) => {
   };
 
   return (
-    <>
-      <h2>Login</h2>
-      <form onSubmit={handleLogin}>
-        <Stack spacing={2} sx={{ alignItems: "start" }}>
-          <TextField
-            variant="standard"
-            label="username"
-            type="text"
-            value={username}
-            name="username"
-            onChange={(event) => setUsername(event.target.value)}
-          />
-          <TextField
-            variant="standard"
-            label="password"
-            type="password"
-            value={password}
-            name="password"
-            onChange={(event) => setPassword(event.target.value)}
-          />
-          <Button variant="contained" type="submit">
-            login
-          </Button>
-        </Stack>
-      </form>
-    </>
+    <FormLayout title="login" buttonText="login" onSubmit={handleLogin}>
+      <TextField
+        fullWidth
+        size="small"
+        label="username"
+        type="text"
+        value={username}
+        name="username"
+        onChange={(event) => setUsername(event.target.value)}
+      />
+      <TextField
+        fullWidth
+        size="small"
+        label="password"
+        type="password"
+        value={password}
+        name="password"
+        onChange={(event) => setPassword(event.target.value)}
+      />
+    </FormLayout>
   );
 };
 

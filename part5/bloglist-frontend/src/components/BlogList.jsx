@@ -1,22 +1,24 @@
 import { Link } from "react-router";
+import {
+  List,
+  ListItemButton,
+  ListItemText,
+  Paper,
+  Typography,
+} from "@mui/material";
 
 const BlogList = ({ blogs }) => {
+  const sortedBlogs = blogs.toSorted((a, b) => b.likes - a.likes);
+
   return (
-    <div>
-      <h2>blog app</h2>
-      {blogs
-        .toSorted((a, b) => {
-          if (a.likes > b.likes) return -1;
-          else if (b.likes > a.likes) return 1;
-          else return 0;
-        })
-        .map((blog) => (
-          <Link key={blog.id} to={`/blogs/${blog.id}`}>
-            {blog.title}
-            <br />
-          </Link>
-        ))}
-    </div>
+    <List component={Paper}>
+      {sortedBlogs.map((blog) => (
+        <ListItemButton key={blog.id} component={Link} to={`/blogs/${blog.id}`}>
+          <ListItemText primary={blog.title} secondary={blog.author} />
+          <Typography color="textSecondary">{blog.likes} likes</Typography>
+        </ListItemButton>
+      ))}
+    </List>
   );
 };
 
